@@ -14,6 +14,7 @@ Las reglas y los plazos exactos están en [Reglas de negocio](reglas-de-negocio.
 | RF-03 | Ver el estado de la solicitud y corregirla si se rechaza | `src/app/alta` |
 | RF-04 | Contestar cinco preguntas para obtener el nivel inicial | `src/app/nivel` |
 | RF-05 | Avisar a quien abre la web dentro de otra app, donde Google puede bloquear la entrada | `src/components/login/OpenOutside.tsx` |
+| RF-06 | Conservar la invitación a un partido hasta tener acceso, en el mismo dispositivo | `src/components/welcome` |
 
 ## Partidos
 
@@ -25,7 +26,7 @@ Las reglas y los plazos exactos están en [Reglas de negocio](reglas-de-negocio.
 | RF-13 | Compartir un partido con un enlace cuya vista previa enseña la pista, sin nombres ni fotos, y añadirlo al calendario | `src/app/p/[codigo]`, `src/lib/view/preview.ts`, `match-ics.ts` |
 | RF-14 | Cambiar la hora, abrir a todos o cancelar, si se es organizador | `src/lib/domain/commands.ts` |
 | RF-15 | Encargarse de reservar y apuntar la pista y su titular | `src/lib/domain/commands.ts` |
-| RF-16 | Repetir un partido jugado e invitar a los otros tres | `src/lib/service/seats.ts` |
+| RF-16 | Repetir un partido jugado, con día nuevo, e invitar a quien se elija de los otros tres | `src/lib/service/seats.ts` |
 | RF-17 | Escribir mensajes a los jugadores del partido | `src/lib/service/chat.ts` |
 | RF-18 | Cambiar el nivel, quién juega y si es amistoso, si se es organizador | `src/lib/domain/conditions.ts` |
 | RF-19 | Cambiar las posiciones y las parejas hasta que se apunta el resultado | `src/lib/domain/positions.ts` |
@@ -38,8 +39,9 @@ Las reglas y los plazos exactos están en [Reglas de negocio](reglas-de-negocio.
 | RF-21 | Guardar compañeros e invitarlos, a ellos o a otra gente con la que se ha jugado | `src/lib/service/social.ts`, `seats.ts` |
 | RF-22 | Rechazar una invitación o silenciar a quien invita | `src/lib/service/seats.ts` |
 | RF-23 | Marcar cuándo viene bien jugar y recibir un aviso si sale un partido | `src/lib/domain/availability.ts` |
-| RF-24 | Marcar días sueltos en «Quiero jugar» y proponer un partido cuando hay gente | `src/lib/service/wishes.ts` |
+| RF-24 | Marcar días sueltos en «Buscar compañeros» y proponer un partido cuando hay gente | `src/lib/service/wishes.ts` |
 | RF-25 | Unirse en pareja: se entra y se guarda la plaza de al lado | `src/lib/domain/commands.ts` |
+| RF-26 | Ver por separado si falta gente y si hay pista, quién reserva y desde cuándo | `src/lib/view/situation.ts` |
 
 ## Resultado y nivel
 
@@ -52,6 +54,7 @@ Las reglas y los plazos exactos están en [Reglas de negocio](reglas-de-negocio.
 | RF-34 | Indicar que alguien no se presentó | `src/lib/domain/absences.ts` |
 | RF-35 | Leer por qué ha cambiado el nivel tras cada resultado | `src/lib/view/level-why.ts` |
 | RF-36 | Ver las estadísticas propias | `src/lib/view/my-stats.ts` |
+| RF-37 | Ver lo hecho en el mes y las parejas habituales, en privado | `src/lib/view/month.ts` |
 
 ## Torneos y liga
 
@@ -96,6 +99,7 @@ Las reglas y los plazos exactos están en [Reglas de negocio](reglas-de-negocio.
 | RF-76 | Configurar las horas de los turnos | `horas` |
 | RF-77 | Dar y quitar cargos | `cargos` |
 | RF-78 | Ver el historial de lo que hace el equipo | `cargos` |
+| RF-79 | Ver los indicadores por semanas, comparados con el periodo anterior | `socios` |
 
 ## Criterios de aceptación
 

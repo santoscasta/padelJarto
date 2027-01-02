@@ -82,7 +82,7 @@ export function summarize(stats: ClubStats): SummaryView {
       ]),
       amistoso: bars([
         ['Amistosos', stats.amistosos30],
-        ['Competitivos', stats.competitivos30],
+        ['Puntuables', stats.competitivos30],
       ]),
       pista: bars([
         ['Reservada', stats.court30.reservada],

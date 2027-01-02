@@ -1,5 +1,5 @@
 /** «Avísame si sale un partido»: siete días por tres franjas, según la hora de inicio. */
-import { capital, WEEKDAYS_FROM_MONDAY, weekdayOf, type Clock, type Day } from './time';
+import { capital, dayShort, WEEKDAYS_FROM_MONDAY, weekdayOf, type Clock, type Day } from './time';
 
 export const BANDS = [
   { id: 'manana', name: 'mañana', from: '00:00', hint: 'antes de las 14:00' },
@@ -31,6 +31,15 @@ export function availabilityText({ on, slots }: Availability): string {
   if (!on || slots.length === 0) return 'Avísame si sale un partido';
   if (slots.length > MAX_NAMED) return `Te avisamos en ${slots.length} franjas`;
   return `Te avisamos: ${ALL_SLOTS.filter((s) => slots.includes(s)).map(slotName).join(', ')}`;
+}
+
+/** Lo marcado esta semana: «Lunes 4 y martes 5 por la noche.» */
+export function wishesSummary(wishes: ReadonlyArray<Wish>): string {
+  if (wishes.length === 0) return 'No has marcado ninguna franja.';
+  return BANDS.flatMap((b) => {
+    const days = wishes.filter((w) => w.band === b.id).map((w) => w.day).toSorted().map(dayShort);
+    return days.length === 0 ? [] : [`${capital(LIST.format(days))} por la ${b.name}.`];
+  }).join(' ');
 }
 
 const DAYS_IN_WEEK = 7;

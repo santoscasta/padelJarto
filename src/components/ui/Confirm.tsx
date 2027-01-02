@@ -10,6 +10,8 @@ type Props = {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** De qué partido se habla. */
+  about?: string;
   children?: ReactNode;
   yes: string;
   no: string;
@@ -23,7 +25,7 @@ type Props = {
 };
 
 /** Hoja de confirmación: siempre dice qué va a pasar y tiene salida. */
-export function Confirm({ open, onClose, title, children, yes, no, danger, irreversible, disabled, reasonHint, action }: Props) {
+export function Confirm({ open, onClose, title, about, children, yes, no, danger, irreversible, disabled, reasonHint, action }: Props) {
   const [reason, setReason] = useState('');
   const { run, pending, error, clear } = useAct();
   // Un Intro sin querer no debe confirmar algo que no se deshace. Si hay motivo, se empieza por escribirlo.
@@ -32,6 +34,7 @@ export function Confirm({ open, onClose, title, children, yes, no, danger, irrev
   return (
     <Sheet open={open} onClose={close} title={title}>
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); run(() => action(reason), close); }}>
+        {about && <p className="cifras font-semibold">{about}</p>}
         {children}
         {reasonHint && (
           <label className="block">

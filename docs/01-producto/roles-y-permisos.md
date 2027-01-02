@@ -35,7 +35,7 @@ El alta de un superadministrador se aprueba sola.
 |---|:-:|:-:|:-:|
 | `altas`: aprobar y rechazar solicitudes | Sí | Sí | Sí |
 | `resultados`: decidir resultados en disputa | Sí | Sí | Sí |
-| `socios`: resumen, fichas, suspensiones, niveles y ausencias | — | Sí | Sí |
+| `socios`: resumen, indicadores, fichas, suspensiones, niveles y ausencias | — | Sí | Sí |
 | `horas`: horas de los turnos | — | Sí | Sí |
 | `partidos`: cancelar partidos y quitar jugadores | — | Sí | Sí |
 | `torneos`: competiciones | — | Sí | Sí |
@@ -64,6 +64,7 @@ El alta de un superadministrador se aprueba sola.
 | Quitar a un jugador | — | — | Con permiso `partidos` y motivo |
 
 Una persona invitada, en lista de espera o con el enlace también puede ver un partido privado, según su caso.
+En un partido que no juega, el equipo ve nombre e inicial, como cualquier socio.
 El partido de un cruce solo lo ven sus cuatro jugadores y quien revisa resultados.
 
 ## Separación de funciones

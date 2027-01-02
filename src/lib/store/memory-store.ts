@@ -7,7 +7,7 @@ import { MAX_DEVICES, type Device } from '@/lib/domain/device';
 import { PROVISIONAL_MATCHES } from '@/lib/domain/level';
 import type { CourtState, Gender, Match, MatchKind } from '@/lib/domain/match';
 import type { MemberRole } from '@/lib/domain/roles';
-import { addDays, DAY_MS, dayOf, HOUR, MINUTE } from '@/lib/domain/time';
+import { addDays, DAY_MS, dayOf, HOUR, instant, MINUTE } from '@/lib/domain/time';
 import {
   DEFAULT_HOURS, RETRY_MS,
   type AdminLogDraft, type AdminLogEntry, type ClubStats, type Commit, type CommitResult, type LevelAdjustment, type LevelEntry, type Member, type MemberStatus, type Notice, type MailState, type OutgoingMail,
@@ -201,6 +201,17 @@ export class MemoryStore implements Store {
       amistosos30,
       competitivos30: within30.length - amistosos30,
       court30,
+    };
+  }
+
+  async activity(from: string) {
+    const since = instant(from, '00:00');
+    const all = [...this.matches.values()];
+    return {
+      first: all.length > 0 ? Math.min(...all.map((m) => m.createdAt)) : null,
+      matches: all.filter((m) => m.day >= from || m.createdAt >= since),
+      approved: [...this.members.values()].flatMap(({ id, status, decidedAt }) => (
+        status === 'aprobado' && decidedAt !== null && decidedAt >= since ? [{ id, at: decidedAt }] : [])),
     };
   }
 

@@ -28,17 +28,26 @@ export const TaskList = ({ tasks, from }: { tasks: ReadonlyArray<MyTask>; from: 
   </ul>
 );
 
+const MAX_STRIP = 2;
 /** En la portada, lo más urgente y cuántas cosas hay en total. `shown`: la que ya sale en «Tu próximo partido». */
 export function TaskStrip({ tasks, shown }: { tasks: ReadonlyArray<MyTask>; shown: string | null }) {
-  const first = tasks.find((t) => t.match === null || t.match !== shown);
-  if (!first) return null;
+  const others = tasks.filter((t) => t.match === null || t.match !== shown);
+  if (others.length === 0) return null;
+  // Una plaza por contestar no puede tapar una pista por reservar, ni al revés.
+  const visible = others.filter((t, i) => i === 0 || (i < MAX_STRIP && t.soon));
   return (
     <section aria-label="Te toca a ti" className="flex flex-col">
-      <Link href={first.href} className="fila fila-urgente rounded-campo">
-        <CircleAlert aria-hidden="true" size={24} className="flex-none" />
-        <TaskText task={first} /><ChevronRight aria-hidden="true" className="flex-none" />
-      </Link>
-      {tasks.length > 1 && <Link href="/app/mis-partidos" className="enlace inline-flex min-h-12 items-center self-start">{tasksText(tasks.length)}</Link>}
+      <ul className="overflow-hidden rounded-campo">
+        {visible.map((t) => (
+          <li key={t.id} className="border-t border-oro first:border-t-0">
+            <Link href={t.href} className="fila fila-urgente">
+              <CircleAlert aria-hidden="true" size={24} className="flex-none" />
+              <TaskText task={t} /><ChevronRight aria-hidden="true" className="flex-none" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {others.length > visible.length && <Link href="/app/mis-partidos" className="enlace inline-flex min-h-12 items-center self-start">{tasksText(tasks.length)}</Link>}
     </section>
   );
 }

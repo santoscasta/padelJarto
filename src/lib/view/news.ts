@@ -12,6 +12,22 @@ export type ReleaseView = Readonly<{ day: Day; date: string; title: string; item
 
 export const NEWS: ReadonlyArray<Release> = [
   {
+    day: '2027-01-02', title: 'Más claro quién juega y quién reserva', items: [
+      'Cada partido dice por separado si falta gente y si hay pista. «Partido confirmado» sale solo cuando están las dos cosas.',
+      'Sabes siempre quién se encarga de reservar y cuándo se abre la reserva.',
+      'Si un día no hay partidos para ti, ves cuántos hay en total y por qué no encajan.',
+      '«Mi disponibilidad» junta lo de esta semana con tus alertas de siempre.',
+      'Al repetir un partido eliges el día y a quién invitas de la otra vez.',
+      'El mensaje para WhatsApp lleva el día, la hora, el nivel y la pista. Puedes cambiarlo antes de enviarlo.',
+      'El enlace de un partido privado ya no enseña nada hasta que entras en la app.',
+      'En tu perfil ves tu mes y tus parejas habituales.',
+    ],
+    staff: [
+      { text: 'Nueva sección Indicadores: partidos por semana, cuántos llegan a cuatro y quién vuelve, sin nombres.', needs: 'socios' },
+      { text: 'En la ficha de un partido en el que no juegas ya no ves los apellidos completos.', needs: 'socios' },
+    ],
+  },
+  {
     day: '2027-01-01', title: 'Encuentra gente para jugar', items: [
       'En «Quiero jugar» marcas tus días libres. Si hay tres personas más de tu nivel, eliges la hora y les guardamos plaza.',
       'Únete en pareja: entras tú y le guardamos la otra plaza a quien elijas hasta que conteste.',

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CompetitionsRow } from '@/components/competition/Placed';
 import { DayEmpty } from '@/components/match/DayEmpty';
-import { DayNav } from '@/components/match/DayNav';
+import { DayNav, DaySteps } from '@/components/match/DayNav';
 import { DayTasks, TaskStrip } from '@/components/match/Tasks';
 import { MatchCard, type CardAction, type CardNote } from '@/components/match/MatchCard';
 import { NextMatch } from '@/components/match/NextMatch';
@@ -18,19 +18,21 @@ import { seatsFor, waiterOf } from '@/lib/domain/waitlist';
 import { tasksOfMember } from '@/lib/my-tasks';
 import { freshDeps, peopleIn } from '@/lib/queries';
 import { requireActive } from '@/lib/session';
+import { FirstSteps } from '@/components/welcome/FirstSteps';
+import { InviteWaiting } from '@/components/welcome/Invite';
 import { cn } from '@/lib/utils/cn';
 import { createHref } from '@/lib/view/create-day';
-import { dayState, firstMark, type DayMark } from '@/lib/view/day-state';
+import { dayState, firstMark, misfitOf, misfitText, type DayMark } from '@/lib/view/day-state';
 import { answerBy } from '@/lib/view/deadline';
 import { matchView } from '@/lib/view/match-view';
 import { expiryOf, onDay } from '@/lib/view/my-tasks';
 import { jumpText, nextDayWith } from '@/lib/view/next-day';
 import { mustAnswer, placeOf, standingOf, type Standing } from '@/lib/view/standing';
-import { Aside } from './Aside';
+import { Aside, FindMates } from './Aside';
 
 const urlFor = (day: Day, all: boolean): string => `/app?dia=${day}${all ? '&todos=1' : ''}`;
 
-/** «Para mí»: los suyos, los que espera o le ofrecen, y los que encajan con su nivel y tipo. */
+/** «Para ti»: los suyos, los que espera o le ofrecen, y los que encajan con su nivel y tipo. */
 function suits(m: Match, me: Joiner, standing: Standing): boolean {
   if (standing !== null) return true;
   return seatsFor(m, me.id, me.gender) > 0 && kindFits(m.kind, me.gender) && (me.elo === null || inRange(me.elo, m.range));
@@ -69,7 +71,7 @@ export default async function MatchesPage({ searchParams }: PageProps<'/app'>) {
   const all = todos === '1';
 
   const matches = await store.listScheduled(today, days[MAX_DAYS_AHEAD], me.id);
-  const [people, availability] = await Promise.all([peopleIn(store, matches), store.social.getAvailability(me.id)]);
+  const [people, availability, wishes] = await Promise.all([peopleIn(store, matches), store.social.getAvailability(me.id), store.social.wishes(me.id, days[1])]);
   const busyOn = (d: Day) => own.some((m) => m.day === d);
   const standing = new Map(matches.map((m) => [m.id, standingOf(m, who, now, busyOn(m.day))]));
   const of = (m: Match): Standing => standing.get(m.id) ?? null;
@@ -92,6 +94,8 @@ export default async function MatchesPage({ searchParams }: PageProps<'/app'>) {
   const when = day === today ? 'hoy' : `el ${weekdayOf(day)}`;
   const hasAlerts = availability.on && availability.slots.length > 0;
 
+  const isNew = me.played === 0 && own.length === 0 && tasks.length === 0 && wishes.length === 0 && !hasAlerts;
+
   const actionFor = (m: Match): CardAction => {
     const s = of(m);
     if (s === 'juegas') return null;
@@ -103,6 +107,10 @@ export default async function MatchesPage({ searchParams }: PageProps<'/app'>) {
     ...matches.filter((m) => m.day === d).flatMap((m) => { const s = of(m); return (s && MARK[s]) ?? []; }),
     ...onDay(tasks, d, matches.map((m) => m.id)).map((t) => t.day.mark),
   ];
+  const stepTo = (by: 1 | -1) => {
+    const to = days[days.indexOf(day) + by];
+    return to ? { href: urlFor(to, all), name: dayLong(to) } : null;
+  };
   const cards = (items: ReadonlyArray<Match>) => (
     <div className={cn('aparece grid grid-cols-1 gap-4', items.length > 1 && 'md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2')}>
       {items.map((m) => <MatchCard key={m.id} match={matchView(m, people, me.id)} action={actionFor(m)} note={noteFor(m, me.id, of(m), now)} gender={me.gender} />)}
@@ -119,9 +127,15 @@ export default async function MatchesPage({ searchParams }: PageProps<'/app'>) {
             <Link href="/nivel" className="enlace inline-flex min-h-12 items-center">Contestar cinco preguntas</Link>
           </Banner>
         )}
-        {next && <NextMatch match={matchView(next, people, me.id)} today={today} todo={mustBook ? 'Reserva la pista' : null} />}
+        <InviteWaiting who={me.id} />
+        {next && <NextMatch match={matchView(next, people, me.id)} today={today} todo={mustBook ? 'Te toca reservar' : null} />}
         <TaskStrip tasks={tasks} shown={next?.id ?? null} />
+        {me.elo !== null && (isNew ? <FirstSteps /> : <FindMates marked={wishes.length} className="lg:hidden" />)}
         <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <h1 id="encuentra" className="scroll-mt-24 text-pagina">Encuentra partido</h1>
+            <DaySteps before={stepTo(-1)} after={stepTo(1)} />
+          </div>
           <DayNav selected={day} days={days.map((d) => ({
             day: d, count: visible.filter((m) => m.day === d).length, total: matches.filter((m) => m.day === d).length, mark: firstMark(marksOn(d)), href: urlFor(d, all),
           }))} />
@@ -130,14 +144,14 @@ export default async function MatchesPage({ searchParams }: PageProps<'/app'>) {
 
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <h1 className="text-pagina"><span className="sr-only">Partidos del </span>{capital(dayLong(day))}</h1>
+            <h2 className="text-hora"><span className="sr-only">Partidos del </span>{capital(dayLong(day))}</h2>
             <p className="text-menor text-tinta-suave">
               {now >= bookingOpensAt(day) ? 'La pista ya se puede reservar en el Área de Socios.' : `La pista se reserva en el Área de Socios desde el ${weekdayOf(addDays(day, -1))} a las 00:00.`}
             </p>
           </div>
           {ofDay.length > 0 && (all || (fitting > 0 && fitting !== ofDay.length)) && (
             <Segments label="Qué partidos ver" options={[
-              { href: urlFor(day, false), text: 'Para mí', count: fitting, on: !all }, { href: urlFor(day, true), text: 'Todos', count: ofDay.length, on: all },
+              { href: urlFor(day, false), text: 'Para ti', count: fitting, on: !all }, { href: urlFor(day, true), text: 'Todos', count: ofDay.length, on: all },
             ]} />
           )}
         </div>
@@ -153,13 +167,13 @@ export default async function MatchesPage({ searchParams }: PageProps<'/app'>) {
         )}
         {state !== 'lista' && (
           <DayEmpty
-            key={day} state={state} day={day} isToday={day === today} total={ofDay.length} allHref={urlFor(day, true)} alerts={hasAlerts ? 'Cambiar mis avisos' : 'Avísame si sale un partido'}
+            key={day} state={state} day={day} isToday={day === today} total={ofDay.length} reasons={misfitText(ofDay.map((m) => misfitOf(m, who)))} allHref={urlFor(day, true)} alerts={hasAlerts ? 'Cambiar mis alertas' : 'Avísame si sale un partido'}
             busy={personal.length > 0} later={later && { text: jumpText(later.name, elsewhere.filter((d) => d === later.day).length), href: urlFor(later.day, all) }}
           />
         )}
       </div>
 
-      <Aside me={me} createHref={state === 'lista' && playing.length === 0 ? createHref(day) : null} when={when} alerts={state === 'vacio' ? null : availabilityText(availability)}>
+      <Aside me={me} marked={wishes.length} createHref={state === 'lista' && playing.length === 0 ? createHref(day) : null} when={when} alerts={state === 'vacio' ? null : availabilityText(availability)}>
         <CompetitionsRow deps={deps} />
       </Aside>
     </div>

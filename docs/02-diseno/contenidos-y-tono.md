@@ -40,7 +40,7 @@ Un compañero del club que sabe cómo va la cosa: claro, breve y sin alboroto.
 - «Iniciativa de socios», nunca «app oficial».
 - No se dice por qué **otra persona** no puede jugar.
 - Una plaza guardada: «Esperando respuesta», sin decir de quién.
-- «Quiero jugar» dice cuánta gente hay, nunca quién.
+- «Buscar compañeros» dice cuánta gente hay, nunca quién.
 
 ## Novedades
 

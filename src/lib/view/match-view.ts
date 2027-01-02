@@ -1,15 +1,16 @@
 /** Lo que una pantalla puede enseñar de un partido. Aquí se decide qué nombre ve cada quien. */
 import { formatLevel, isProvisional } from '@/lib/domain/level';
 import {
-  isFull, isPlayer, kindText, rangeText, SEATS, seatGender, slotAt, statusTag,
+  isPlayer, kindText, rangeText, SEATS, seatGender, slotAt,
   type CourtState, type Match, type MatchStatus, type Seat, type StatusTag, type Visibility,
 } from '@/lib/domain/match';
-import { heldUntil, waiterOf } from '@/lib/domain/waitlist';
 import { MATCH_MINUTES, plusMinutes } from '@/lib/domain/time';
 import { fullName, shortName } from '@/lib/service/deps';
 import type { Member } from '@/lib/store/types';
+import { courtText, statusTag } from './situation';
 
-export type FaceView = Readonly<{ id: string | null; name: string; initials: string; photo: string | null }>;
+/** `short`: nombre e inicial, para cuando el nombre entero no cabe. */
+export type FaceView = Readonly<{ id: string | null; name: string; short?: string; initials: string; photo: string | null }>;
 export type SeatView = FaceView & Readonly<{ seat: Seat; memberId: string; level: string | null; provisional: boolean; isMe: boolean }>;
 export type CourtView = Readonly<{ text: string; state: CourtState }>;
 export type MatchView = Readonly<{
@@ -40,7 +41,7 @@ export const initialsOf = (m: Member | undefined): string =>
 export function faceOf(m: Member | undefined, full = false): FaceView {
   const gone = !m || m.status === 'borrado';
   return {
-    id: gone ? null : m.id, name: full ? fullName(m) : shortName(m), initials: initialsOf(m),
+    id: gone ? null : m.id, name: full ? fullName(m) : shortName(m), short: shortName(m), initials: initialsOf(m),
     photo: gone || !m.photo ? null : `/app/foto/${m.id}?v=${encodeURIComponent(m.photo)}`,
   };
 }
@@ -53,22 +54,7 @@ export function seatView(m: Member | undefined, memberId: string, seat: Seat, vi
   };
 }
 
-/** Mientras la plaza está guardada, solo la ve libre quien tiene el turno. */
-function tagFor(m: Match, viewerId: string): StatusTag {
-  if (m.status !== 'programado') return statusTag(m);
-  if (heldUntil(m) !== null && !waiterOf(m, viewerId)?.until) return { text: 'Esperando respuesta', tone: 'cielo' };
-  if (m.fixture && !isFull(m)) {
-    const left = 4 - m.players.length;
-    return { text: left === 1 ? 'Falta 1 respuesta' : `Faltan ${left} respuestas`, tone: 'oro' };
-  }
-  // La pista va aparte: la etiqueta solo habla de plazas.
-  if (isFull(m)) return { text: 'Completo', tone: m.court.state === 'reservada' ? 'cesped' : 'cielo' };
-  return statusTag({ ...m, court: { ...m.court, state: 'sin_reservar' } });
-}
-
-const COURT_TEXT: Record<CourtState, string> = { sin_reservar: 'Pista pendiente', reservada: 'Pista reservada', no_conseguida: 'No hay pista' };
-export const courtView = (state: CourtState, number: number | null): CourtView =>
-  ({ state, text: state === 'reservada' && number ? `Pista ${number} reservada` : COURT_TEXT[state] });
+export const courtView = (state: CourtState, number: number | null): CourtView => ({ state, text: courtText(state, number) });
 
 /** Cada pareja de un cruce ocupa su lado: a las plazas vacías les tocan, por orden, quienes no han entrado. */
 function expectedIn(m: Match, people: People): ReadonlyArray<string | null> {
@@ -87,7 +73,7 @@ export function matchView(m: Match, people: People, viewerId: string, full = fal
   const open = m.visibility === 'abierto';
   return {
     id: m.id, day: m.day, time: m.time, end: plusMinutes(m.time, MATCH_MINUTES), status: m.status, visibility: m.visibility,
-    range: open ? rangeText(m.range) : null, kind: open ? kindText[m.kind] : null, mixed: m.kind === 'mixto', friendly: m.friendly, tag: tagFor(m, viewerId),
+    range: open ? rangeText(m.range) : null, kind: open ? kindText[m.kind] : null, mixed: m.kind === 'mixto', friendly: m.friendly, tag: statusTag(m, viewerId),
     court: m.status === 'programado' ? courtView(m.court.state, m.court.number) : null,
     seats: SEATS.map((seat) => {
       const slot = slotAt(m, seat);

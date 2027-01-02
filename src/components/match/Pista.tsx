@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { seatGender, type Seat } from '@/lib/domain/match';
 import { cn } from '@/lib/utils/cn';
+import { keepInitial } from '@/lib/view/text';
 import { levelText, spokenPairs, type FaceView, type SeatView } from '@/lib/view/match-view';
 
 export function Face({ face, className }: { face: FaceView; className?: string }) {
@@ -14,6 +15,11 @@ export function Face({ face, className }: { face: FaceView; className?: string }
     </span>
   );
 }
+
+/** Una palabra más larga que esto no cabe en media pista a 320 px: se queda en nombre e inicial. */
+const LONGEST_WORD = 13;
+const fitName = ({ name, short }: FaceView): string =>
+  keepInitial(short && name.split(/[\s-]/).some((w) => w.length > LONGEST_WORD) ? short : name);
 
 export type FreeSeat = Readonly<{ href?: string; onPick?: () => void; label: string; chosen?: boolean }>;
 type Props = {
@@ -37,7 +43,7 @@ function Taken({ seat, linked, fresh, action }: { seat: SeatView; linked: boolea
     <>
       <Face face={seat} />
       <span className="plaza-texto">
-        <span className="plaza-nombre">{seat.isMe ? 'Tú' : seat.name.replace(/ (?=\S+$)/, '\u00a0')}</span>
+        <span className="plaza-nombre">{seat.isMe ? 'Tú' : fitName(seat)}</span>
         <span className="cifras">{levelText(seat)}</span>
       </span>
     </>

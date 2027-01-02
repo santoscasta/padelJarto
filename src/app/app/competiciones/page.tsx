@@ -34,9 +34,9 @@ export default async function CompetitionsPage() {
   const now = deps.now();
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-8">
-      <Back href="/app">Partidos</Back>
+      <Back href="/app">Inicio</Back>
       <h1 className="text-pagina lg:-mt-5">Torneos y liga</h1>
-      {states.length === 0 && <Empty actions={can(role, 'torneos') && <Link href="/app/admin?seccion=competiciones" className="boton boton-principal">Crear competición</Link>}>Ahora no hay torneos ni liga. Los verás aquí cuando se abra la inscripción.</Empty>}
+      {states.length === 0 && <Empty actions={<Link href="/app/quiero" className="boton boton-principal">Buscar compañeros</Link>}>Ahora no hay torneos ni liga. Cuando se abra una inscripción, la verás aquí y en Inicio. Mientras tanto, juega un partido.</Empty>}
       {SECTIONS.map(([key, title]) => {
         const list = states.filter((s) => sectionOf(s, now) === key);
         return list.length > 0 && (
@@ -46,6 +46,13 @@ export default async function CompetitionsPage() {
           </section>
         );
       })}
+      {can(role, 'torneos') && (
+        <section aria-labelledby="gestion" className="flex flex-col items-start gap-3 border-t border-linea pt-6">
+          <h2 id="gestion" className="text-seccion">Gestión</h2>
+          <p className="text-menor text-tinta-suave">Solo lo ven los administradores.</p>
+          <Link href="/app/admin?seccion=competiciones" className="boton boton-secundario">Gestionar competiciones</Link>
+        </section>
+      )}
     </div>
   );
 }

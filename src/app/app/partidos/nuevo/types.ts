@@ -11,4 +11,4 @@ export type DayChoice = Readonly<{
 }>;
 /** `kinds`: en qué tipos de partido encaja. El género no sale del servidor. */
 export type Companion = Readonly<{ id: string; name: string; hint?: string; elo: number | null; kinds: ReadonlyArray<MatchKind> }>;
-export type Repeat = Readonly<{ id: string; friendly: boolean; time: string; names: ReadonlyArray<string>; missing: number }>;
+export type Repeat = Readonly<{ id: string; friendly: boolean; time: string; kind: MatchKind; missing: number }>;

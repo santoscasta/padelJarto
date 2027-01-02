@@ -1,9 +1,9 @@
 /** Qué puede hacer ahora mismo quien mira la ficha: una sola acción principal, o un texto. */
-import { formatTenths, isAnyLevel } from '@/lib/domain/level';
-import { awaiting, canBookCourt, canSeal, isFull, isPlayer, responders, resultOpensAt, TEXT_FULL, type Match } from '@/lib/domain/match';
+import { isAnyLevel } from '@/lib/domain/level';
+import { awaiting, canBookCourt, canSeal, isFull, isPlayer, kindText, rangeText, responders, resultOpensAt, TEXT_FULL, type Match } from '@/lib/domain/match';
 import { inviteFor, TEXT_ALL_FULL, TEXT_CLOSED } from '@/lib/domain/access';
 import { heldUntil, seatsFor, waiterOf } from '@/lib/domain/waitlist';
-import { bookingOpensAt, clockOf, dayOf, momentText } from '@/lib/domain/time';
+import { bookingOpensAt, capital, clockOf, dayLong, dayOf, MATCH_MINUTES, momentText, plusMinutes } from '@/lib/domain/time';
 import { answerBy } from './deadline';
 import { placeOf } from './standing';
 
@@ -52,15 +52,18 @@ function outside(m: Match, me: string, now: number, { join, wait = join, inviter
 function scheduled(m: Match, me: string, now: number, gate: Gate): NextStep {
   if (!isPlayer(m, me)) return outside(m, me, now, gate);
   if (m.court.state === 'no_conseguida' && m.organizerId === me) return { do: 'cambiar-hora' };
-  if (heldUntil(m) !== null) return say('Hay plazas guardadas. Estamos esperando a que contesten.');
+  if (heldUntil(m) !== null) {
+    const held = 4 - m.players.length;
+    return say(`Hay plazas guardadas. ${m.players.length === 1 ? 'De momento estás tú' : `Ya sois ${m.players.length}`} y ${held === 1 ? 'falta 1 respuesta' : `faltan ${held} respuestas`}.`);
+  }
   if (!isFull(m)) return m.fixture ? say('Esperando a que contesten los demás.') : { do: 'compartir' };
   if (m.court.state === 'reservada') {
-    return say('Todo listo. Llegad con tiempo: si el titular no aparece en 10 minutos, se anula la pista.');
+    return say('Partido confirmado. Llegad con tiempo: si el titular no aparece en 10 minutos, se anula la pista.');
   }
   if (canBookCourt(m, now)) {
     return { do: m.bookerId === me && m.court.state === 'sin_reservar' ? 'reservar-pista' : 'apuntar-pista' };
   }
-  return say(`Partido completo. La reserva se abre el ${momentText(bookingOpensAt(m.day))}.`);
+  return say(`Grupo completo. La reserva se abre el ${momentText(bookingOpensAt(m.day))}.`);
 }
 
 const whyNotSeal = (m: Match, me: string): string => (responders(m).includes(me)
@@ -116,19 +119,24 @@ export function shareHint(m: Match, isInside: boolean): string | null {
   return isAnyLevel(m.range) ? null : 'Quien tenga este enlace puede entrar aunque no sea de ese nivel.';
 }
 
-export function shareText(m: Match, day: string, link: string): string {
-  const missing = 4 - m.players.length;
-  const parts = [
-    `Pádel en el Náutico, ${day} a las ${m.time}.`,
-    missing > 0 ? (missing === 1 ? 'Falta 1.' : `Faltan ${missing}.`) : '',
-    m.visibility === 'abierto' ? rangeSentence(m) : '',
-    m.kind === 'mixto' ? 'Mixto.' : '',
-    m.friendly ? 'Amistoso.' : '',
-    `Apúntate aquí: ${link}`,
-  ];
-  return parts.filter(Boolean).join(' ');
-}
+const callText = (missing: number, isInside: boolean): string => {
+  const who = missing === 1 ? 'una persona' : `${missing} personas`;
+  return `🎾 ¡${isInside ? 'Nos falta' : 'Falta'}${missing === 1 ? '' : 'n'} ${who} para jugar en el Náutico!`;
+};
 
-const rangeSentence = ({ range }: Match): string => (isAnyLevel(range)
-  ? 'Cualquier nivel.'
-  : `Nivel de ${formatTenths(range.min)} a ${formatTenths(range.max)}.`);
+/** El mensaje para WhatsApp, con lo que hay ahora mismo. Sin nombres. */
+export function shareText(m: Match, link: string, isInside: boolean): string {
+  // Las plazas guardadas no se ofrecen: quien abra el enlace no podría entrar en ellas.
+  const missing = Math.max(0, seatsFor(m, null));
+  const open = m.visibility === 'abierto';
+  const details = [
+    open && rangeText(m.range), open && m.kind !== 'todos' && kindText[m.kind], m.friendly && 'Amistoso',
+    m.court.state === 'reservada' ? 'Pista reservada' : 'Pista por reservar',
+  ];
+  return [
+    missing > 0 ? callText(missing, isInside) : '🎾 Partido de pádel en el Náutico',
+    `${capital(dayLong(m.day))} · ${m.time}–${plusMinutes(m.time, MATCH_MINUTES)}`,
+    details.filter(Boolean).join(' · '),
+    `${missing > 0 ? '¿Te apuntas?' : 'Míralo aquí:'} ${link}`,
+  ].join('\n');
+}

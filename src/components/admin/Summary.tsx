@@ -1,7 +1,8 @@
 /** El Resumen del club: KPIs y bloques de Socios, Nivel y Actividad. Quien llama comprueba el permiso `socios`. */
 import type { Deps } from '@/lib/service/deps';
 import { leaveView, type LeaveView } from '@/lib/view/leave';
-import { summarize, type Bar, type Kpi } from '@/lib/view/summary';
+import { summarize, type Kpi } from '@/lib/view/summary';
+import { Bars } from './Bars';
 
 const EMPTY = 'Aún no hay datos.';
 
@@ -10,27 +11,6 @@ function KpiCard({ label, value }: Kpi) {
     <div className="tarjeta flex flex-col gap-1 p-4">
       <dt className="text-etiqueta text-tinta-suave">{label}</dt>
       <dd className="cifras text-dato text-tinta">{value}</dd>
-    </div>
-  );
-}
-
-function BarRow({ bar }: { bar: Bar }) {
-  return (
-    <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-3">
-      <span className="text-etiqueta text-tinta-suave">{bar.label}</span>
-      <span className="cifras text-tinta">{bar.count}</span>
-      <div className="col-span-2 mt-1 h-2 overflow-hidden rounded-full bg-brote">
-        <div className="h-full rounded-full bg-verde-club" style={{ width: `${Math.round(bar.fraction * 100)}%` }} />
-      </div>
-    </div>
-  );
-}
-
-function Bars({ title, bars }: { title: string; bars: ReadonlyArray<Bar> }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <h4 className="text-etiqueta font-semibold text-tinta">{title}</h4>
-      <div className="flex flex-col gap-3">{bars.map((b) => <BarRow key={b.label} bar={b} />)}</div>
     </div>
   );
 }
@@ -115,7 +95,7 @@ export async function Summary({ deps }: { deps: Deps }) {
         <p className="text-menor text-tinta-suave">«Sin llegar a cuatro» son los partidos cancelados a los que les faltaba gente.</p>
         <div className="grid gap-5 lg:grid-cols-3">
           <Bars title="Por modalidad" bars={v.actividad.modalidad} />
-          <Bars title="Amistosos y competitivos" bars={v.actividad.amistoso} />
+          <Bars title="Amistosos y puntuables" bars={v.actividad.amistoso} />
           <Bars title="Cómo acabó la pista" bars={v.actividad.pista} />
         </div>
       </Block>

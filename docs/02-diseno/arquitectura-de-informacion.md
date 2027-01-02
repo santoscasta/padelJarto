@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
     raiz["/"] --> login["/login · Entrada"]
-    raiz --> app["/app · Partidos"]
+    raiz --> app["/app · Inicio"]
     enlace["/p/[codigo] · Enlace compartido"] --> ficha
     login --> alta["/alta · Solicitud"]
     alta --> nivel["/nivel · Cuestionario"]
@@ -13,8 +13,8 @@ flowchart TD
     app --> nuevo["/app/partidos/nuevo · Crear"]
     app --> ficha["/app/partidos/[id] · Ficha"]
     ficha --> resultado["…/resultado"]
-    app --> avisame["/app/avisame"]
-    app --> quiero["/app/quiero · Quiero jugar"]
+    app --> avisame["/app/avisame · Mis alertas"]
+    app --> quiero["/app/quiero · Buscar compañeros"]
     quiero --> ficha
     app --> comp["/app/competiciones"]
     comp --> compid["…/[id] · Competición"]
@@ -36,8 +36,8 @@ flowchart TD
 
 | | Móvil y tableta (< 1024 px) | Escritorio (≥ 1024 px) |
 |---|---|---|
-| Principal | Barra inferior: Partidos, Crear, Mis partidos, Perfil | Cabecera, con «Crear partido» como botón |
-| Torneos y liga | Dentro de Partidos | En la cabecera |
+| Principal | Barra inferior: Inicio, Crear, Mis partidos, Perfil | Cabecera, con «Crear partido» como botón |
+| Torneos y liga | Dentro de Inicio | En la cabecera |
 | Novedades | Megáfono junto a la campana, con un punto si hay algo sin leer | Igual |
 | Avisos | Campana con contador | Campana con contador |
 | Administración | En Perfil | En la cabecera, con lo pendiente |
@@ -78,7 +78,7 @@ flowchart LR
 
 Hasta que se apunta el resultado, los jugadores pueden cambiar las posiciones y las parejas.
 
-### Empezar sin partido: «Quiero jugar»
+### Empezar sin partido: «Buscar compañeros»
 
 ```mermaid
 flowchart LR
@@ -92,14 +92,14 @@ flowchart LR
     f -- no --> h[Plaza para cualquiera]
 ```
 
-Se entra desde Partidos y desde un día vacío. Nunca se dice quién más lo ha marcado.
+Se entra desde Inicio y desde un día vacío. Nunca se dice quién más lo ha marcado.
 
 ## Flujo 3: alguien se cae
 
 ```mermaid
 flowchart LR
     a[Baja] --> b{¿Lista de espera?}
-    b -- no --> c[Plaza para cualquiera y «Avísame»]
+    b -- no --> c[Plaza para cualquiera y «Mis alertas»]
     b -- sí --> d[Turno para quien va primero]
     d -- acepta --> e[Partido completo]
     d -- no puede o vence --> f{¿Hay más gente?}

@@ -6,6 +6,7 @@ describe('en qué parte del menú está cada pantalla', () => {
     ['/app', 'partidos'],
     ['/app/partidos/abc', 'partidos'],
     ['/app/partidos/abc/resultado', 'partidos'],
+    ['/app/quiero', 'partidos'],
     ['/app/avisame', 'partidos'],
     ['/app/competiciones', 'torneos'],
     ['/app/competiciones/abc/cruces/def', 'torneos'],
@@ -19,6 +20,13 @@ describe('en qué parte del menú está cada pantalla', () => {
     ['/app/avisos', 'avisos'],
   ])('%s va en %s', (path, section) => {
     expect(sectionOf(path)).toBe(section);
+  });
+
+  it('una ficha abierta desde Mis partidos se queda en esa pestaña', () => {
+    expect(bottomTab('/app/partidos/abc', 'mis-partidos')).toBe('mis-partidos');
+    expect(bottomTab('/app/partidos/abc', 'perfil')).toBe('perfil');
+    expect(bottomTab('/app/partidos/abc', 'constructor')).toBe('partidos');
+    expect(bottomTab('/app', 'mis-partidos')).toBe('partidos');
   });
 
   it('no marca nada en una dirección que no conoce', () => {

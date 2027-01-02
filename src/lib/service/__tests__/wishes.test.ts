@@ -23,14 +23,20 @@ const ready = async (id: string) => (await wishes.wishesOf(deps, id)).filter((w)
 beforeEach(async () => {
   now = instant('2026-12-24', '10:00');
   store = new MemoryStore(() => now);
-  deps = { store, now: () => now, adminEmails: [] };
+  // El reloj avanza en cada lectura, como el de verdad.
+  deps = { store, now: () => { now += 1; return now; }, adminEmails: [] };
   for (const id of ['a', 'b', 'c', 'd', 'e']) await store.insertMember(member(id));
 });
 
 describe('quiero jugar', () => {
-  it('con tres personas más deja elegir hora; con menos, dice cuántas hay', async () => {
+  it('dos propuestas a la vez no guardan plaza a las mismas personas', async () => {
+    await wish('a', 'b', 'c', 'd');
+    const both = await Promise.allSettled([wishes.propose(deps, 'a', DAY, '19:30'), wishes.propose(deps, 'b', DAY, '21:00')]);
+    expect(both.map((r) => r.status).toSorted()).toEqual(['fulfilled', 'rejected']);
+  });
+  it('con tres personas más deja elegir hora; con menos, no dice ni cuántas hay', async () => {
     await wish('a', 'b', 'c');
-    expect(await wishes.wishesOf(deps, 'a')).toEqual([{ day: DAY, band: 'noche', people: 2, hours: [], playing: false }]);
+    expect(await wishes.wishesOf(deps, 'a')).toEqual([{ day: DAY, band: 'noche', people: 0, hours: [], playing: false }]);
     await wish('d');
     expect((await ready('a'))[0]).toMatchObject({ people: 3 });
     expect((await ready('a'))[0].hours).toContain('19:30');
@@ -42,10 +48,11 @@ describe('quiero jugar', () => {
   });
   it('no cuenta a quien es de otro nivel, ya juega ese día o no quiere invitaciones tuyas', async () => {
     await store.insertMember(member('alto', { elo: eloOf(60) }));
-    await wish('a', 'b', 'c', 'd', 'e', 'alto');
+    await store.insertMember(member('f'));
+    await wish('a', 'b', 'c', 'd', 'e', 'f', 'alto');
     await matches.createMatch(deps, 'b', { day: DAY, time: '09:00', visibility: 'privado', range: 'parecido', kind: 'todos', court: null });
     await store.social.setMute('c', 'a', true);
-    expect((await wishes.wishesOf(deps, 'a'))[0].people).toBe(2);
+    expect((await wishes.wishesOf(deps, 'a'))[0].people).toBe(3);
   });
   it('proponer crea un partido abierto y guarda plaza a tres, sin meter a nadie', async () => {
     await wish('a', 'b', 'c', 'd');
@@ -54,7 +61,9 @@ describe('quiero jugar', () => {
     expect(m.players.map((p) => p.memberId)).toEqual(['a']);
     expect(m.waiting.map((w) => w.memberId).toSorted()).toEqual(['b', 'c', 'd']);
     expect(await kinds('b')).toEqual(['turno']);
-    expect((await matches.joinMatch(deps, 'b', m.id, 2, null)).players).toHaveLength(2);
+    const joined = await matches.joinMatch(deps, 'b', m.id, 2, null);
+    // Le guardaban la plaza: no venía de la lista de espera.
+    expect([joined.players.length, joined.covered]).toEqual([2, 0]);
   });
   it('una propuesta por persona y día, aunque la cancele', async () => {
     await wish('a', 'b', 'c', 'd');

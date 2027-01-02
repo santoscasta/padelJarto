@@ -22,7 +22,8 @@ function openSeats(m: Match): ReadonlyArray<Seat> {
 }
 
 export function previewOf(m: Match, people: People, now: number): Preview | null {
-  if (m.status !== 'programado' || m.fixture || now >= startOf(m)) return null;
+  // De uno privado, el enlace no cuenta nada hasta entrar.
+  if (m.status !== 'programado' || m.visibility === 'privado' || m.fixture || now >= startOf(m)) return null;
   const v = matchView(m, people, '');
   const day = capital(dayShort(m.day));
   const open = openSeats(m);

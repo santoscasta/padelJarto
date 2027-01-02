@@ -38,10 +38,10 @@ describe('nextStepFor', () => {
   });
   it('dentro: compartir, esperar la reserva, apuntar pista o listo', () => {
     expect(step(match(['a']), 'a').do).toBe('compartir');
-    expect(step(match(four), 'a')).toMatchObject({ do: 'nada', text: 'Partido completo. La reserva se abre el viernes 25 a las 00:00.' });
+    expect(step(match(four), 'a')).toMatchObject({ do: 'nada', text: 'Grupo completo. La reserva se abre el viernes 25 a las 00:00.' });
     expect(step(match(four), 'a', friday).do).toBe('reservar-pista');
     expect(step(match(four), 'b', friday).do).toBe('apuntar-pista');
-    expect(step(match(four, { court: reserved }), 'a', friday)).toMatchObject({ text: expect.stringContaining('Todo listo') });
+    expect(step(match(four, { court: reserved }), 'a', friday)).toMatchObject({ text: expect.stringContaining('Partido confirmado') });
   });
   it('sin pista conseguida, el organizador cambia la hora', () => {
     const m = match(['a', 'b'], { court: { state: 'no_conseguida', number: null, holderId: null } });
@@ -76,7 +76,10 @@ it('solo el enlace de quien juega lleva el pase', () => {
   expect([shareHint(m, false), shareHint(match(['a'], { visibility: 'privado' }), true)]).toEqual([null, null]);
 });
 it('shareText no lleva nombres y omite lo que no procede', () => {
-  expect(shareText(match(['a', 'b', 'c'], { range: { min: 30, max: 40 } }), 'sábado 26', 'https://x/p/1'))
-    .toBe('Pádel en el Náutico, sábado 26 a las 19:30. Falta 1. Nivel de 3,0 a 4,0. Apúntate aquí: https://x/p/1');
-  expect(shareText(match(four, { visibility: 'privado' }), 'sábado 26', 'L')).toBe('Pádel en el Náutico, sábado 26 a las 19:30. Apúntate aquí: L');
+  expect(shareText(match(['a', 'b', 'c'], { range: { min: 30, max: 40 }, court: reserved }), 'https://x/p/1', true))
+    .toBe('🎾 ¡Nos falta una persona para jugar en el Náutico!\nSábado 26 de diciembre · 19:30–21:00\nNivel 3,0–4,0 · Pista reservada\n¿Te apuntas? https://x/p/1');
+  const kept = ['x', 'y'].map((memberId) => ({ memberId, since: 0, until: 9e15 }));
+  expect(shareText(match(['a'], { waiting: kept }), 'L', true)).toMatch(/^🎾 ¡Nos falta una persona/);
+  expect(shareText(match(['a', 'b'], { kind: 'mixto', friendly: true }), 'L', false)).toMatch(/^🎾 ¡Faltan 2 personas .*\n.*\n.*Mixto · Amistoso · Pista por reservar\n/);
+  expect(shareText(match(four, { visibility: 'privado' }), 'L', true)).toBe('🎾 Partido de pádel en el Náutico\nSábado 26 de diciembre · 19:30–21:00\nPista por reservar\nMíralo aquí: L');
 });

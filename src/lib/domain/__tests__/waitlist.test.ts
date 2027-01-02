@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { joinBlock, waitBlock } from '../access';
 import { advance, nextAt } from '../advance';
 import { cancel, changeTime, invite, declineInvite, join, leave, stopWaiting, wait } from '../commands';
-import type { Match } from '../match';
+import type { Match, Waiter } from '../match';
 import { addAwake, heldUntil, seatsFor } from '../waitlist';
 import { at, ctx, FOUR, match } from './helpers';
 
@@ -97,6 +97,18 @@ describe('lista de espera', () => {
     expect(waitBlock(waiting(['e']), joiner('e'), o)).toContain('Ya estás');
     expect(wait(full(), 'e', ctx(THU)).match.waiting).toHaveLength(1);
   });
+});
+
+describe('plazas cubiertas por la lista de espera', () => {
+  const held = (patch: Partial<Waiter>, m: Partial<Match> = {}) => join(match(['a', 'b', 'c'], {
+    covered: 0, waiting: [{ memberId: 'e', since: THU, until: null, ...patch }], ...m,
+  }), 'e', 4, ctx(THU)).match.covered;
+  it('cuenta a quien esperaba, no a quien le guardaban la plaza', () => {
+    expect([held({}), held({ by: 'a', until: THU + 3_600_000 })]).toEqual([1, 0]);
+    expect(held({ since: 5, until: THU + 3_600_000 }, { proposedBy: 'a', createdAt: 5 })).toBe(0);
+    expect(held({}, { waiting: [] })).toBe(0);
+  });
+  it('en los partidos de antes de contarlo sigue sin saberse', () => expect(held({}, { covered: undefined })).toBeUndefined());
 });
 
 describe('avísame', () => {

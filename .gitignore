@@ -51,3 +51,6 @@ next-env.d.ts
 
 # supabase cli
 /supabase/.temp/
+
+# capturas de trabajo: pesan mucho y se repiten; en git queda solo la de antes y después
+/docs/mejoras-2027-01/capturas/*/

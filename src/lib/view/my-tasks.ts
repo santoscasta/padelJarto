@@ -65,7 +65,7 @@ function hopeTask(input: Hopes, m: Match): MyTask | null {
 }
 
 function ownTask(m: Match, now: number): MyTask {
-  if (m.status === 'programado') return taskFor(m, 'Reserva la pista y apúntala', { href: `/app/partidos/${m.id}?tarea=pista` });
+  if (m.status === 'programado') return taskFor(m, 'Te toca reservar', { href: `/app/partidos/${m.id}?tarea=pista`, soon: true });
   if (m.status === 'por_resultado') return taskFor(m, 'Apunta el resultado', { until: resultClosesAt(m) });
   const until = awaiting(m)?.until ?? 0;
   return taskFor(m, m.status === 'propuesto' ? 'Confirma el resultado' : 'Responde a la otra versión', {

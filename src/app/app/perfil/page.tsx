@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { signOut } from '@/app/actions/session';
 import { Face } from '@/components/match/Pista';
 import { DeleteAccount } from '@/components/profile/DeleteAccount';
 import { InstallApp } from '@/components/profile/InstallApp';
 import { LevelTrend } from '@/components/profile/LevelTrend';
 import { MailSwitch } from '@/components/profile/MailSwitch';
+import { MyMonth } from '@/components/profile/MyMonth';
 import { MyStats } from '@/components/profile/MyStats';
 import { NoticeTopics } from '@/components/profile/NoticeTopics';
 import { PlayerCard } from '@/components/profile/PlayerCard';
@@ -21,6 +22,7 @@ import { freshDeps, pendingFor } from '@/lib/queries';
 import { pushKeys } from '@/lib/service/push';
 import { requireActive } from '@/lib/session';
 import { faceOf, matchView } from '@/lib/view/match-view';
+import { monthView, partnersOf } from '@/lib/view/month';
 import { myStats } from '@/lib/view/my-stats';
 import { withOrigin } from '@/lib/view/origin';
 
@@ -59,12 +61,12 @@ function Upcoming({ matches, me }: { matches: ReadonlyArray<Match>; me: string }
   ));
 }
 
-const HOW = 'Va de 1,0 a 7,0. Sube si ganas y baja si pierdes, y se mueve más cuando el resultado sorprende. Los primeros 10 partidos es provisional y cambia más deprisa. Solo cuentan los resultados confirmados, y los amistosos no lo mueven. Un administrador puede ajustarlo si no encaja contigo; en ese caso te avisamos con el motivo.';
 const HISTORY = 20;
 /** Para la mejor racha y el mejor nivel hace falta el historial entero, no solo lo que se dibuja. */
 const ALL_ENTRIES = 1000;
 const NEXT_SHOWN = 3;
 const FACES = 5;
+const OFTEN = 3;
 
 export default async function ProfilePage() {
   const { member: me, role } = await requireActive();
@@ -75,6 +77,8 @@ export default async function ProfilePage() {
   ]);
   const entries = history.slice(0, HISTORY);
   const stats = myStats(me, history, all, deps.now());
+  const often = partnersOf(all, me.id).slice(0, OFTEN);
+  const month = monthView(all, me.id, deps.now(), often, await store.getMembers(often.map((o) => o.id)));
   const companions = (await store.getMembers(companionIds.slice(0, FACES))).filter((p) => p.status === 'aprobado');
   const next = all.filter((m) => m.status === 'programado').slice(0, NEXT_SHOWN);
   const canRetake = me.rated === 0 && me.elo !== null && !history.some((l) => l.outcome === 'ajuste');
@@ -86,6 +90,7 @@ export default async function ProfilePage() {
         <PlayerCard me={me} />
         {me.elo === null && <Empty actions={<Link href="/nivel" className="boton boton-principal">Contestar cinco preguntas</Link>}>Te falta el nivel para poder jugar.</Empty>}
         {stats && <MyStats stats={stats} />}
+        {me.elo !== null && <MyMonth month={month} />}
         {entries.length > 0 && <LevelTrend entries={entries} />}
       </div>
 
@@ -98,15 +103,11 @@ export default async function ProfilePage() {
             </span>
           </Go>
           <Go href="/app/competiciones">Torneos y liga</Go>
-          <details className="plegado border-t border-linea">
-            <summary className="fila">Cómo funciona el nivel<ChevronDown aria-hidden="true" /></summary>
-            <p className="px-4 pb-5">{HOW}</p>
-          </details>
           {canRetake && <Go href="/nivel">Repetir cuestionario</Go>}
         </Group>
         <Group id="ajustes" title="Ajustes">
           <Go href="/app/perfil/editar">Editar perfil</Go>
-          <Go href={withOrigin('/app/avisame', 'perfil')}>Avísame si sale un partido</Go>
+          <Go href={withOrigin('/app/avisame', 'perfil')}>Mi disponibilidad</Go>
           <PushSwitch memberId={me.id} publicKey={publicKey} className="fila" />
           {(canSendMail() || isDemo()) && <MailSwitch on={me.mail} className="fila" />}
           <NoticeTopics quiet={me.quiet ?? []} />

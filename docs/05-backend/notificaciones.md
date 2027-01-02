@@ -65,7 +65,7 @@ flowchart LR
 | Se cancela por no llegar a cuatro | Jugadores | Sí | No |
 | Víspera del partido | Jugadores | Sí | Sí |
 | Tu turno en la lista de espera, o te guardan plaza | Quien lo tiene | Sí | Sí |
-| Ya hay gente para un día de «Quiero jugar» | Quien lo marcó, una vez | Sí | Sí |
+| Ya hay gente para un día de «Buscar compañeros» | Quien lo marcó, una vez | Sí | Sí |
 | Invitación | Invitado | Sí | Sí |
 | Sale un partido para ti | Quien encaja | Sí, 2 al día | No |
 | Apunta el resultado | Jugadores | Sí | No |

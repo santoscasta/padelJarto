@@ -3,6 +3,25 @@
 Lo que nota quien usa la app, de lo más nuevo a lo más antiguo. No hay versiones numeradas: cada cambio unido a `main` se
 publica.
 
+## 2027-01-02
+
+Para los socios:
+
+- **Cambia:** cada partido dice por separado si falta gente y si hay pista, quién se encarga de reservar y desde cuándo se
+  puede. «Partido confirmado» sale solo con las dos cosas ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+- **Cambia:** un día sin partidos para ti dice cuántos hay en total y por qué no encajan ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+- **Cambia:** «Quiero jugar» y «Avísame» pasan a «Mi disponibilidad», con «Esta semana» y «Mis alertas» ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+- **Cambia:** al repetir un partido se elige el día y a quién invitar, y el mensaje de WhatsApp se puede ver y cambiar
+  ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+- **Cambia:** la vista previa de un partido privado ya no enseña sus datos ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+- **Nuevo:** portada con «Cómo funciona», la invitación se conserva hasta tener acceso, y parejas habituales en el perfil
+  ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+
+Para el equipo:
+
+- **Nuevo:** indicadores por semanas en Administración, sin nombres ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+- **Cambia:** en la ficha de un partido ajeno se ven nombres cortos ([#38](https://github.com/santoscasta/padel-nautico/pull/38)).
+
 ## 2027-01-01
 
 Para los socios:

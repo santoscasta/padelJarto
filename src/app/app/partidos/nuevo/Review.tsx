@@ -7,15 +7,14 @@ import { courtView, type SeatView } from '@/lib/view/match-view';
 import { jumpTo } from './jump';
 
 type Props = {
-  day: string;
+  /** Null si aún no se ha elegido. */
+  day: string | null;
   /** «18:00 - 19:30», o null si falta elegirla. */
   hours: string | null;
   /** Ha intentado publicar sin elegirla. */
   missing: boolean;
   /** Con quién se juega: quién lo ve y nivel. */
   who: ReadonlyArray<string>;
-  /** Al repetir, con quién se juega no se elige. */
-  fixed: boolean;
   /** Cuándo se abre la reserva, si aún no se puede. */
   opens: string | null;
   /** Tipo y si cuenta para el nivel. */
@@ -49,17 +48,17 @@ export function Review(p: Props) {
       <Pista seats={p.seats} mixed={p.mixed} />
       <div>
         <Row to="#cuando" name="el día y la hora" controls={p.hours ? ['dia'] : ['hora', 'dia']}>
-          <p className="font-semibold">{capital(dayLong(p.day))}</p>
+          <p className="font-semibold">{p.day ? capital(dayLong(p.day)) : 'Elige el día'}</p>
           <p className={p.hours ? 'cifras text-hora' : p.missing ? 'font-semibold text-casco' : 'text-tinta-suave'}>{p.hours ?? (p.missing ? 'Falta la hora' : 'Elige la hora')}</p>
         </Row>
-        <Row to="#con-quien" name="con quién juegas" controls={p.fixed ? [] : ['visibilidad']}>
+        <Row to="#con-quien" name="con quién juegas" controls={['visibilidad']}>
           {p.who.map((text) => <p key={text}>{text}</p>)}
           <p className="font-semibold">Faltan 3 jugadores</p>
           {p.invited && <p>{p.invited}</p>}
           {p.leftOut && <p className="font-semibold">{p.leftOut}</p>}
         </Row>
-        <Row to="#caracteristicas" name="las características" controls={['tipo', 'cuenta']}>
-          <p>{p.features}</p>
+        <Row to="#tipo" name="el tipo de partido" controls={['tipo', 'cuenta']}><p>{p.features}</p></Row>
+        <Row to="#pista" name="la pista" controls={p.opens || !p.day ? [] : ['pista', 'tiene-pista']}>
           <CourtLine court={courtView(p.court ? 'reservada' : 'sin_reservar', p.court)} />
         </Row>
       </div>

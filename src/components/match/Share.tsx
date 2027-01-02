@@ -17,11 +17,11 @@ export function WhatsappLink({ text, main = false, children }: { text: string; m
 const never = () => () => {};
 const canShare = () => typeof navigator.share === 'function';
 
-/** Abre el menú de compartir del dispositivo. Donde no lo hay, WhatsApp. */
-export function ShareButton({ text, main = false }: { text: string; main?: boolean }) {
+/** El menú de compartir del dispositivo, para todo lo que no es WhatsApp. Donde no lo hay, no sale. */
+export function NativeShare({ text }: { text: string }) {
   const native = useSyncExternalStore(never, canShare, () => false);
   const [failed, setFailed] = useState(false);
-  if (!native || failed) return <WhatsappLink text={text} main={main}>{main ? 'Compartir por WhatsApp' : 'WhatsApp'}</WhatsappLink>;
+  if (!native || failed) return null;
   const share = async () => {
     try {
       await navigator.share({ text });
@@ -30,10 +30,25 @@ export function ShareButton({ text, main = false }: { text: string; main?: boole
       if (!(e instanceof Error && e.name === 'AbortError')) setFailed(true);
     }
   };
+  return <button type="button" className="boton boton-secundario" onClick={share}><Share2 aria-hidden="true" size={22} />Otra app</button>;
+}
+
+/** El mensaje tal como va a salir, para leerlo o cambiarlo antes. Nada se envía desde aquí: lo envía cada uno en WhatsApp. */
+export function MessagePreview({ text }: { text: string }) {
+  // Si el partido cambia, el mensaje de antes ya no vale.
+  const [edit, setEdit] = useState({ from: text, value: text });
+  const value = edit.from === text ? edit.value : text;
   return (
-    <button type="button" className={cn('boton', main ? 'boton-principal' : 'boton-secundario')} onClick={share}>
-      <Share2 aria-hidden="true" size={22} />{main ? 'Compartir partido' : 'Compartir'}
-    </button>
+    <details>
+      <summary className="enlace inline-flex min-h-11 cursor-pointer items-center">Ver o cambiar el mensaje</summary>
+      <div className="flex flex-col gap-3 pt-2">
+        <label className="block">
+          <span className="sr-only">Mensaje para compartir</span>
+          <textarea className="campo" rows={6} value={value} onChange={(e) => setEdit({ from: text, value: e.target.value })} />
+        </label>
+        <WhatsappLink text={value}>Abrir WhatsApp con este mensaje</WhatsappLink>
+      </div>
+    </details>
   );
 }
 

@@ -46,7 +46,7 @@ function CourtSheet({ detail: d, ...sheet }: SheetProps) {
 function TimeSheet({ detail: d, ...sheet }: SheetProps) {
   const [time, setTime] = useState<string | null>(null);
   return (
-    <Confirm {...sheet} onClose={() => { setTime(null); sheet.onClose(); }} title="Cambiar la hora" yes="Cambiar la hora" no="Dejarla como está" disabled={!time} action={() => act.changeTime(d.view.id, time ?? '')}>
+    <Confirm {...sheet} onClose={() => { setTime(null); sheet.onClose(); }} title="Cambiar la hora" about={d.about} yes="Cambiar la hora" no="Dejarla como está" disabled={!time} action={() => act.changeTime(d.view.id, time ?? '')}>
       {d.hours.length === 0 ? <p>No quedan más horas ese día.</p> : (
         <>
           <p>Avisaremos a los demás. Conservan su plaza y, si no les viene bien, pueden darse de baja.</p>
@@ -82,8 +82,8 @@ function ConditionsSheet({ detail: d, elo, current, ...sheet }: SheetProps & { e
         </>
       )}
       <Choice
-        name="cond-cuenta" legend="¿Cuenta para el nivel?" columns={2} value={next.friendly ? 'no' : 'si'} onChange={(v) => setEdited((e) => ({ ...e, friendly: v === 'no' }))}
-        options={[{ value: 'si', label: 'Sí' }, { value: 'no', label: 'No, amistoso' }]}
+        name="cond-cuenta" legend="¿Puntuable o amistoso?" columns={2} value={next.friendly ? 'no' : 'si'} onChange={(v) => setEdited((e) => ({ ...e, friendly: v === 'no' }))}
+        options={[{ value: 'si', label: 'Puntuable' }, { value: 'no', label: 'Amistoso' }]}
       />
     </Confirm>
   );
@@ -106,9 +106,10 @@ function RemoveSheet({ detail: d, ...sheet }: SheetProps) {
   const [target, setTarget] = useState<string | null>(null);
   return (
     <Confirm
-      {...sheet} onClose={() => { setTarget(null); sheet.onClose(); }} title="Quitar jugador" yes="Quitar jugador" no="No quitar a nadie" danger disabled={!target}
+      {...sheet} onClose={() => { setTarget(null); sheet.onClose(); }} title="Quitar jugador" about={d.about} yes="Quitar jugador" no="No quitar a nadie" danger disabled={!target}
       reasonHint="Lo leerá la persona." action={(reason) => act.adminRemove(d.view.id, target ?? '', reason)}
     >
+      <p>Su plaza quedará libre y avisaremos a los demás.</p>
       <Choice
         name="quien" legend="¿A quién?" value={target} onChange={setTarget}
         options={d.view.seats.flatMap((s) => (s ? [{ value: s.memberId, label: s.isMe ? 'Tú' : s.name }] : []))}
@@ -132,26 +133,26 @@ export function MatchSheets({ detail: d, sheet, seat, onSeat, onOpen, onClose }:
       {d.elo !== null && d.conditions && <ConditionsSheet detail={d} elo={d.elo} current={d.conditions} {...on('condiciones')} />}
       {d.elo !== null && <OpenSheet detail={d} elo={d.elo} {...on('abrir')} />}
       {d.isAdmin && <RemoveSheet detail={d} {...on('admin-quitar')} />}
-      <Confirm {...on('sin-pista')} title="¿No hay pista?" yes="No hay pista" no="Seguir buscando" action={() => act.noCourt(id)}>
+      <Confirm {...on('sin-pista')} title="¿No hay pista?" about={d.about} yes="No hay pista" no="Seguir buscando" action={() => act.noCourt(id)}>
         <p>Avisaremos a los demás. El organizador podrá cambiar la hora o cancelar. Si consigues una después, apúntala.</p>
       </Confirm>
-      <Confirm {...on('quitar-pista')} title="¿Quitas la pista?" yes="Quitar pista" no="Dejarla" danger action={() => act.clearCourt(id)}>
+      <Confirm {...on('quitar-pista')} title="¿Quitas la pista?" about={d.about} yes="Quitar pista" no="Dejarla" danger action={() => act.clearCourt(id)}>
         <p>Avisaremos a los demás de que el partido vuelve a estar sin pista.</p>
         {holderNote(d)}
       </Confirm>
-      <Confirm {...on('baja')} title="¿Te das de baja?" yes="Darme de baja" no="Seguir en el partido" danger action={() => act.leaveMatch(id)}>
+      <Confirm {...on('baja')} title="¿Te das de baja?" about={d.about} yes="Darme de baja" no="Seguir en el partido" danger action={() => act.leaveMatch(id)}>
         <p>{d.fixture ? 'Se cancela esta fecha para los cuatro y tendréis que buscar otra.' : 'Avisaremos a los demás y tu plaza quedará libre.'}</p>
         {d.court.holderIsMe && <p>La reserva está a tu nombre: habla con ellos o anúlala por teléfono hasta 8 horas antes.</p>}
       </Confirm>
       <Confirm
-        {...on('cancelar')} title={d.fixture ? '¿Cancelas esta fecha?' : '¿Cancelas el partido?'} yes={d.fixture ? 'Cancelar fecha' : 'Cancelar partido'}
+        {...on('cancelar')} title={d.fixture ? '¿Cancelas esta fecha?' : '¿Cancelas el partido?'} about={d.about} yes={d.fixture ? 'Cancelar fecha' : 'Cancelar partido'}
         no="No cancelar" danger action={() => act.cancelMatch(id)}
       >
         <p>{d.fixture ? 'Avisaremos a los demás y tendréis que buscar otra fecha.' : 'Avisaremos a los demás. No se puede deshacer.'}</p>
         {holderNote(d)}
       </Confirm>
       <Confirm
-        {...on('admin-cancelar')} title="¿Cancelas el partido?" yes="Cancelar partido" no="No cancelar" danger
+        {...on('admin-cancelar')} title="¿Cancelas el partido?" about={d.about} yes="Cancelar partido" no="No cancelar" danger
         reasonHint="Lo leerán los jugadores." action={(reason) => act.adminCancel(id, reason)}
       >
         <p>Avisaremos a los jugadores. No se puede deshacer.</p>

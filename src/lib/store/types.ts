@@ -64,6 +64,9 @@ export type ClubStats = Readonly<{
   court30: Readonly<Record<CourtState, number>>;
 }>;
 
+/** De dónde salen los indicadores. `first`: cuándo se creó el primer partido de todos. */
+export type Activity = Readonly<{ first: number | null; matches: ReadonlyArray<Match>; approved: ReadonlyArray<Readonly<{ id: string; at: number }>> }>;
+
 export type Notice = Readonly<{
   id: string;
   kind: string;
@@ -251,6 +254,8 @@ export interface Store extends PushStore {
   commit(change: Commit): Promise<CommitResult>;
   /** Números agregados del club para el Resumen de Administración (solo lectura). */
   clubStats(now: number): Promise<ClubStats>;
+  /** Partidos creados o jugados desde ese día, y socios aprobados desde entonces. */
+  activity(from: Day): Promise<Activity>;
 
   /** Los últimos cambios de su nivel, también los ajustes. */
   levelsOf(memberId: string, limit: number): Promise<ReadonlyArray<LevelEntry>>;

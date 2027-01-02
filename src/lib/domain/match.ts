@@ -53,6 +53,8 @@ export type MatchExtra = Readonly<{
   proposedBy: string | null;
   /** Parejas que había antes de cada cambio de posiciones: de ellas depende quién puede confirmar el resultado. */
   formerPairs: ReadonlyArray<readonly [string, string]>;
+  /** Cuántas plazas se han cubierto desde la lista de espera. Falta en los partidos de antes de contarlo: no es un cero. */
+  covered?: number;
 }>;
 export const NO_EXTRA: MatchExtra = {
   waiting: [], missed: [], invites: [], barred: [], known: [], announceAt: null, repeatOf: null, fixture: null, friendly: false, proposedBy: null,
@@ -196,22 +198,3 @@ export const TEXT_DAY_TAKEN = 'Ya tienes un partido ese día. El club permite un
 export const TEXT_FULL = 'El partido se acaba de completar.';
 
 export type StatusTag = Readonly<{ text: string; tone: 'oro' | 'cesped' | 'cielo' | 'casco' | 'brote' | 'niebla' }>;
-
-export function statusTag(m: Match): StatusTag {
-  switch (m.status) {
-    case 'programado': {
-      if (m.court.state === 'no_conseguida') return { text: 'No hay pista', tone: 'casco' };
-      const missing = 4 - m.players.length;
-      if (missing > 0) return { text: missing === 1 ? 'Falta 1' : `Faltan ${missing}`, tone: 'oro' };
-      if (m.court.state === 'reservada') return { text: `Listo · Pista ${m.court.number}`, tone: 'cesped' };
-      return { text: 'Completo · Falta pista', tone: 'cielo' };
-    }
-    case 'por_resultado': return m.friendly ? { text: 'Jugado', tone: 'niebla' } : { text: 'Falta el resultado', tone: 'cielo' };
-    case 'propuesto':
-    case 'discutido': return { text: 'Por confirmar', tone: 'cielo' };
-    case 'en_revision': return { text: 'En revisión', tone: 'cielo' };
-    case 'cerrado': return { text: 'Terminado', tone: 'brote' };
-    case 'sin_resultado': return { text: 'Sin resultado', tone: 'niebla' };
-    case 'cancelado': return { text: 'Cancelado', tone: 'niebla' };
-  }
-}

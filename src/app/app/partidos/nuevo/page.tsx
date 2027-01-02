@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Empty } from '@/components/ui/Notice';
 import { dayToCreate } from '@/lib/view/create-day';
 import { hasLead } from '@/lib/domain/commands';
-import { addDays, BOOKING_REMINDER_MS, bookingOpensAt, dayOf, MAX_DAYS_AHEAD, momentText, weekdayOf, type Day } from '@/lib/domain/time';
+import { addDays, BOOKING_REMINDER_MS, bookingOpensAt, dayOf, MAX_DAYS_AHEAD, momentText, type Day } from '@/lib/domain/time';
 import { freshDeps } from '@/lib/queries';
 import { requireActive } from '@/lib/session';
 import { waiterOf } from '@/lib/domain/waitlist';
@@ -32,21 +32,17 @@ const KINDS: ReadonlyArray<MatchKind> = ['todos', 'femenino', 'masculino', 'mixt
 const choiceOf = (p: Member, hint: string | undefined): Companion =>
   ({ id: p.id, name: shortName(p), hint, elo: p.elo, kinds: KINDS.filter((k) => kindFits(k, p.gender)) });
 
-const WEEK = 7;
-/** El próximo mismo día de la semana, desde mañana. */
-function sameWeekday(source: Day, today: Day): Day {
-  const days = Array.from({ length: WEEK }, (_, i) => addDays(today, i + 1));
-  return days.find((d) => weekdayOf(d) === weekdayOf(source)) ?? days[0];
-}
-
-async function repeatOf(deps: Awaited<ReturnType<typeof freshDeps>>, me: string, id: unknown): Promise<(Repeat & { day: Day }) | null> {
+async function repeatOf(deps: Awaited<ReturnType<typeof freshDeps>>, me: string, id: unknown): Promise<Readonly<{ repeat: Repeat; people: ReadonlyArray<Companion> }> | null> {
   if (typeof id !== 'string') return null;
   const source = await deps.store.getMatch(id);
   if (!source || !canRepeat(source, me)) return null;
   const live = await deps.store.social.repeatOf(id);
   if (live) redirect(`/app/partidos/${live.id}`);
   const invitees = await repeatInvitees(deps, me, id);
-  return { id, friendly: source.friendly, time: source.time, day: sameWeekday(source.day, dayOf(deps.now())), names: invitees.map(shortName), missing: 3 - invitees.length };
+  return {
+    repeat: { id, friendly: source.friendly, time: source.time, kind: source.kind, missing: 3 - invitees.length },
+    people: invitees.map((p) => choiceOf(p, levelHint(p))),
+  };
 }
 
 export default async function NewMatchPage({ searchParams }: PageProps<'/app/partidos/nuevo'>) {
@@ -54,7 +50,8 @@ export default async function NewMatchPage({ searchParams }: PageProps<'/app/par
   const { dia, repetir } = await searchParams;
   const deps = await freshDeps();
   const { store, now: clock } = deps;
-  const repeat = await repeatOf(deps, me.id, repetir);
+  const again = await repeatOf(deps, me.id, repetir);
+  const repeat = again?.repeat ?? null;
   const { companions, partners } = repeat ? { companions: [], partners: [] } : await invitablePeople(deps, me.id);
   const now = clock();
   const today = dayOf(now);
@@ -71,7 +68,7 @@ export default async function NewMatchPage({ searchParams }: PageProps<'/app/par
     };
   }));
 
-  const { day: initialDay, gone } = dayToCreate(days, repeat?.day ?? dia);
+  const { day: initialDay, gone } = dayToCreate(days, dia);
 
   return (
     <div className="mx-auto max-w-xl lg:max-w-none">
@@ -82,7 +79,7 @@ export default async function NewMatchPage({ searchParams }: PageProps<'/app/par
         </Empty>
       ) : (
         <CreateForm
-          repeat={repeat} companions={[...companions.map((p) => choiceOf(p, levelHint(p))), ...partners.map((p) => choiceOf(p, playedHint(p)))]}
+          repeat={repeat} companions={again?.people ?? [...companions.map((p) => choiceOf(p, levelHint(p))), ...partners.map((p) => choiceOf(p, playedHint(p)))]}
           days={days} initialDay={initialDay} gone={gone} elo={me.elo} gender={me.gender}
           me={seatView(me, me.id, 1, me.id, false)}
         />

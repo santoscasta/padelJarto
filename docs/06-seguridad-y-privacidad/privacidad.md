@@ -9,7 +9,7 @@ El texto para los socios está en `/privacidad` (`src/app/privacidad/page.tsx`).
 
 | Dato | Para qué | Quién lo ve |
 |---|---|---|
-| Nombre y apellidos | Saber con quién se juega | Los socios, nombre e inicial; quienes juegan contigo y el equipo, completo |
+| Nombre y apellidos | Saber con quién se juega | Los socios, nombre e inicial; quienes juegan contigo, completo, y el equipo en Administración |
 | Número de socio (opcional) | Comprobar el alta | La persona y el equipo |
 | Correo | Entrar y avisar | La persona y el equipo |
 | Mujer, hombre o sin decir | Partidos femeninos, masculinos y mixtos | La persona. Se puede deducir al apuntarse a uno de esos partidos o cuando un compañero la invita. Los administradores ven totales |
@@ -17,15 +17,16 @@ El texto para los socios está en `/privacidad` (`src/app/privacidad/page.tsx`).
 | Motivo de un ajuste de nivel | Explicarlo | La persona. Ninguna pantalla lo enseña después al equipo |
 | Foto (opcional) | Reconocerse | Socios |
 | Partidos y resultados | Organizar y calcular el nivel | Según el partido |
-| Iniciales y nivel en la vista previa | Que se entienda el enlace de un partido | Cualquiera que reciba el enlace, hasta que empieza. Sin nombres ni fotos |
+| Iniciales y nivel en la vista previa de un partido abierto | Que se entienda el enlace de un partido | Cualquiera que reciba el enlace, hasta que empieza. Sin nombres ni fotos |
 | Mensajes | Hablar entre jugadores | Solo los jugadores de ese partido |
 | Disponibilidad y compañeros | Avisar e invitar | Solo la persona |
-| Días de «Quiero jugar» | Juntar a cuatro | Solo la persona. Los demás ven cuánta gente hay, sin nombres |
+| Días de «Buscar compañeros» | Juntar a cuatro | Solo la persona. Los demás ven cuánta gente hay, sin nombres |
 | Cuándo se aceptó la privacidad y se declaró la mayoría de edad | Poder demostrarlo | Ninguna pantalla lo enseña |
 | Cambios del equipo que afectan a una persona | Saber quién hizo qué | El superadministrador |
 | Motivo de la baja (opcional) | Mejorar | Quien ve el resumen, sin nombre y solo con el mes |
 | Ausencias | Detectar repeticiones | Administradores, salvo las suyas; quien la marca ve la que ha marcado |
 | Dispositivo | Enviar avisos | Nadie |
+| Invitación pendiente | Enseñar el partido cuando se tenga acceso | Nadie: se queda en el navegador, 8 días como mucho |
 
 **No se piden** teléfono, fecha de nacimiento, documento de identidad ni ubicación. No hay publicidad, analítica ni
 seguimiento.
@@ -39,7 +40,7 @@ Lo aplica `club_purge`, desde la tarea de plazos.
 | Avisos | 90 días |
 | Disponibilidad apagada | 90 días |
 | Invitaciones y mensajes | 30 días después del partido |
-| Días de «Quiero jugar» | Hasta que pasan |
+| Días de «Buscar compañeros» | Hasta que pasan |
 | Historial del equipo | 365 días |
 | Motivo de la baja | 365 días |
 | Correo de quien se ha ido | Hasta que sale el último correo, o un día como mucho |

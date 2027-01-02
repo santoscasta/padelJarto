@@ -7,7 +7,7 @@ import { awaiting, canBookCourt, isFull, isPlayer, SEATS } from '@/lib/domain/ma
 import { canArrange } from '@/lib/domain/positions';
 import { isInFixture } from '@/lib/domain/fixture-match';
 import { hasLead } from '@/lib/domain/commands';
-import { bookingOpensAt, dayShort, momentText, startOf } from '@/lib/domain/time';
+import { dayShort, startOf } from '@/lib/domain/time';
 import { appUrl } from '@/lib/env';
 import { shortName } from '@/lib/service/deps';
 import { canSee } from '@/lib/service/matches';
@@ -18,6 +18,8 @@ import type { Member } from '@/lib/store/types';
 import { bookingSteps } from '@/lib/view/booking-guide';
 import { matchView, type MatchView, type People } from '@/lib/view/match-view';
 import type { ChatView } from '@/lib/view/chat';
+import { matchLine } from '@/lib/view/deadline';
+import { courtDuty, type CourtDuty } from '@/lib/view/situation';
 import { nextStepFor, shareHint, shareText, shareUrl, type NextStep } from '@/lib/view/next-step';
 
 /** Todo lo que necesita la ficha, ya filtrado para quien la mira. */
@@ -26,6 +28,9 @@ export type MatchDetail = Readonly<{
   tag: StatusTag;
   status: MatchStatus;
   dayText: string;
+  /** «Partido del martes 5 de enero · 19:30», para decir de cuál se habla antes de confirmar algo. */
+  about: string;
+  full: boolean;
   step: NextStep;
   code: string | null;
   isPlayer: boolean;
@@ -41,8 +46,8 @@ export type MatchDetail = Readonly<{
   /** En un mixto, quién es mujer u hombre, para colocar las parejas. */
   genders: Readonly<Record<string, Gender>>;
   bookingSteps: ReadonlyArray<string>;
-  opens: string | null;
-  booker: string;
+  /** A quién le toca la pista mientras falte. */
+  duty: CourtDuty | null;
   organizer: string;
   court: Readonly<{ state: Match['court']['state']; number: number | null; holder: string | null; holderId: string | null; holderIsMe: boolean }>;
   otherCourts: ReadonlyArray<number>;
@@ -156,7 +161,7 @@ export function detailOf(input: Input): MatchDetail {
   const social = socialOf(input);
   const inside = isPlayer(m, me.id);
   const mySlot = m.players.find((p) => p.memberId === me.id);
-  const view = matchView(m, people, me.id, inside || isAdmin);
+  const view = matchView(m, people, me.id, inside);
   const short = matchView(m, people, me.id);
   const nameOf = (id: string | null) => short.seats.find((s) => s?.memberId === id)?.name ?? '';
   const editable = m.status === 'programado' && now < startOf(m);
@@ -166,19 +171,19 @@ export function detailOf(input: Input): MatchDetail {
   return {
     ...social, chat: input.chat, from: input.from, expiresIn: until ? until - now : null,
     mustAnswer: isInFixture(m, me.id) && !inside && editable,
-    view, tag: view.tag, status: m.status, dayText: dayShort(m.day), step: nextStepFor(m, me.id, now, { join: block, wait: waitBlock, inviter: social.inviter?.name }),
+    view, tag: view.tag, status: m.status, dayText: dayShort(m.day), about: matchLine(m), full: isFull(m), step: nextStepFor(m, me.id, now, { join: block, wait: waitBlock, inviter: social.inviter?.name }),
     code, isPlayer: inside, justJoined: now - (mySlot?.joinedAt ?? 0) < JUST_NOW_MS, isOrganizer: m.organizerId === me.id, isBooker: m.bookerId === me.id, isAdmin, editable,
     canArrange: inside && canArrange(m),
     genders: inside && m.kind === 'mixto' ? Object.fromEntries(m.players.map((p) => [p.memberId, people.get(p.memberId)?.gender ?? 'nd'])) : {},
-    canBook: canBookCourt(m, now), bookingSteps: bookingSteps(m), opens: now < bookingOpensAt(m.day) ? momentText(bookingOpensAt(m.day)) : null,
-    booker: nameOf(m.bookerId), organizer: nameOf(m.organizerId),
+    canBook: canBookCourt(m, now), bookingSteps: bookingSteps(m), duty: courtDuty(m, me.id, nameOf(m.bookerId), now),
+    organizer: nameOf(m.organizerId),
     court: {
       state: m.court.state, number: m.court.number, holder: m.court.holderId && inside ? nameOf(m.court.holderId) : null,
       holderId: inside ? m.court.holderId : null, holderIsMe: m.court.holderId === me.id,
     },
     otherCourts: (taken[m.time] ?? []).filter((n) => n !== m.court.number),
     hours: hours.filter((h) => h !== m.time && hasLead(m.day, h, now) && (taken[h] ?? []).length < 4),
-    share: canShare ? { text: shareText(m, dayShort(m.day), url), url, hint: shareHint(m, inside) } : null, pass: input.pass, elo: me.elo, gender: me.gender,
+    share: canShare ? { text: shareText(m, url, inside), url, hint: shareHint(m, inside) } : null, pass: input.pass, elo: me.elo, gender: me.gender,
     conditions: editable && !m.fixture && m.organizerId === me.id && inside && me.elo !== null
       ? { open: m.visibility === 'abierto', range: rangeKindOf(me.elo, m.range), kind: m.kind, friendly: m.friendly } : null,
   };

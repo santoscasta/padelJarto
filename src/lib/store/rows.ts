@@ -96,8 +96,8 @@ export const noticeRow = (n: NoticeDraft, now: number): Row => ({
   push_text: n.push?.text ?? null, push_at: n.push ? iso(pushAt(n.push, now)) : null,
 });
 
-const extraRow = ({ waiting, missed, invites, barred, known, announceAt, fixture, friendly, proposedBy, formerPairs }: MatchExtra): Row =>
-  ({ waiting, missed, invites, barred, known, announceAt, fixture, friendly, proposedBy, formerPairs });
+const extraRow = ({ waiting, missed, invites, barred, known, announceAt, fixture, friendly, proposedBy, formerPairs, covered }: MatchExtra): Row =>
+  ({ waiting, missed, invites, barred, known, announceAt, fixture, friendly, proposedBy, formerPairs, covered });
 
 export function commitPayload({ match: m, expected, notices, levels }: Commit, now: number): Row {
   return {

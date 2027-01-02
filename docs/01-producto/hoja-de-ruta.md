@@ -16,6 +16,7 @@ No hay fechas comprometidas. El orden es una propuesta y lo decide Producto.
 | Reintento de envíos, historial del equipo y copias sin cuentas borradas | Sin diseño aparte |
 | Motivo de la baja y ventana de novedades | Sin diseño aparte |
 | «Quiero jugar», unirse en pareja, cambiar condiciones y posiciones, calendario, estadísticas y vigilancia | [2027-01-01](../superpowers/specs/2027-01-01-mejoras-enero-design.md) |
+| Jugadores y pista por separado, disponibilidad, repetir, portada e indicadores | [Mejoras de enero de 2027](../mejoras-2027-01/seguimiento.md) |
 
 ## Decisiones abiertas
 
@@ -26,6 +27,7 @@ No hay fechas comprometidas. El orden es una propuesta y lo decide Producto.
 | Si varias personas pueden compartir número de socio | Club | Hoy se compara a mano |
 | A quién reclama una persona suspendida, y en qué plazo | Club | La pantalla dice que está sin definir si falta el dato |
 | Revisión profesional del texto de privacidad | Producto | Hoy lo ha redactado el equipo |
+| Iniciales y nivel en la imagen de los partidos abiertos | Producto | Las ve cualquiera que reciba el enlace |
 | Objetivos numéricos de uso | Producto | Sin ellos no se puede decir si va bien |
 
 ## Propuestas
@@ -33,7 +35,7 @@ No hay fechas comprometidas. El orden es una propuesta y lo decide Producto.
 ### Producto
 
 1. Ver la disponibilidad real de las pistas, si el club ofrece una vía autorizada.
-2. Evolución mes a mes, horas de más demanda y socios que repiten, en el resumen.
+2. Horas de más demanda, en los indicadores.
 3. Un botón para borrar la solicitud cuando la han rechazado. Hoy se borra sola a los 90 días.
 4. Perfiles de menores, según lo que se decida.
 5. Descargar los datos propios.
@@ -52,4 +54,5 @@ No hay fechas comprometidas. El orden es una propuesta y lo decide Producto.
 | Clasificación pública de socios | Compara a las personas sin ayudarles a jugar |
 | Invitados que no son socios | La app es solo para socios |
 | Guardar claves del Área de Socios | Es un riesgo inaceptable para los socios |
+| Reto mensual y resumen semanal por aviso | No resuelven un problema que se conozca |
 | Torneos en un solo día | Incumplen el turno por persona y día |

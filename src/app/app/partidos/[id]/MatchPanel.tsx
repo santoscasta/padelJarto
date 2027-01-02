@@ -61,7 +61,7 @@ export function MatchPanel({ detail: d, title, initialSeat, task, alerts, childr
   const facts = [m.range, ...factsOf(m), d.isOrganizer ? 'Tú organizas' : d.organizer && `Organiza ${d.organizer}`].filter(Boolean).join(' · ');
   const answerFirst = d.mustAnswer || ANSWERS.includes(d.step.do);
   const resultFirst = RESULTS.includes(d.step.do);
-  const courtFirst = d.isPlayer && d.editable && (['reservar-pista', 'cambiar-hora'].includes(d.step.do) || task === 'pista');
+  const courtFirst = d.isPlayer && d.editable && (d.step.do === 'cambiar-hora' || task === 'pista' || (d.duty !== null && (d.full || (d.duty.mine && d.duty.now))));
   const mainFirst = answerFirst || resultFirst;
   // Mientras se puede escribir, hablar va antes que la gestión: en el móvil, bajo la pista; en ancho, en su propia columna.
   const chatUp = d.chat !== null && !d.chat.closed;
@@ -69,7 +69,8 @@ export function MatchPanel({ detail: d, title, initialSeat, task, alerts, childr
   const [hadNews, setHadNews] = useState(false);
   if (d.chat?.isNew && !hadNews) setHadNews(true);
   const showLink = d.chat && (hadNews || !chatUp || mainFirst || courtFirst);
-  const mainAction = !mainFirst && <MainAction detail={d} open={setSheet} />;
+  // Si solo falta la pista, lo cuenta entero su bloque, que va el primero.
+  const mainAction = !mainFirst && !(courtFirst && d.full && d.duty) && <MainAction detail={d} open={setSheet} />;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:grid-rows-[auto_1fr] lg:gap-x-10">

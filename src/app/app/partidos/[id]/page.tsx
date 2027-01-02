@@ -33,7 +33,7 @@ async function backTo(store: Store, de: string | null, day: string): Promise<Ori
   const id = competitionIn(de);
   const competition = id && (await store.competitions.get(id))?.competition;
   if (competition) return { href: `/app/competiciones/${id}`, name: competition.name };
-  return originOf(de) ?? { href: `/app?dia=${day}`, name: 'Partidos' };
+  return originOf(de) ?? { href: `/app?dia=${day}`, name: 'Inicio' };
 }
 
 export default async function MatchPage({ params, searchParams }: PageProps<'/app/partidos/[id]'>) {
@@ -73,19 +73,20 @@ export default async function MatchPage({ params, searchParams }: PageProps<'/ap
   const task = TASKS.find((t) => t === one(query.tarea)) ?? null;
   const wanted = SEATS.find((s) => String(s) === one(query.plaza) && !detail.view.seats[s - 1]) ?? null;
   const publicKey = inside && detail.editable ? (await pushKeys(deps)).publicKey : null;
+  // Quien revisa ve los tanteos, pero los apellidos solo los ven quienes han jugado.
   const showScores = inside || reviews;
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5 lg:max-w-none">
       <Back href={back.href}>{back.name}</Back>
       <Expiry inMs={detail.expiresIn} text="Ha terminado el plazo para responder." />
-      {query.creado && inside && <Banner tone="bien" role="status">{match.repeatOf ? 'Partido creado. Hemos invitado a los demás.' : 'Partido creado. Compártelo para completar los cuatro.'}</Banner>}
+      {query.creado && inside && <Banner tone="bien" role="status">{match.repeatOf && match.invites.length > 0 ? 'Partido creado. Hemos invitado a los demás.' : 'Partido creado. Compártelo para completar los cuatro.'}</Banner>}
       <MatchPanel key={task} task={task} detail={detail} title={capital(dayLong(match.day))} alerts={publicKey && <PushPrompt memberId={me.id} publicKey={publicKey} />} initialSeat={['unirse', 'turno', 'invitado'].includes(detail.step.do) ? wanted : null}>
-        {match.final && <ScoreCard friendly={match.friendly} title="Resultado" proposal={match.final} people={people} viewerId={me.id} full={showScores} levels={levels} />}
+        {match.final && <ScoreCard friendly={match.friendly} title="Resultado" proposal={match.final} people={people} viewerId={me.id} full={inside} levels={levels} />}
         {!match.final && showScores && match.proposal && (
-          <ScoreCard friendly={match.friendly} title={match.counter ? 'Primera versión' : 'Resultado apuntado'} proposal={match.proposal} people={people} viewerId={me.id} full />
+          <ScoreCard friendly={match.friendly} title={match.counter ? 'Primera versión' : 'Resultado apuntado'} proposal={match.proposal} people={people} viewerId={me.id} full={inside} />
         )}
-        {!match.final && showScores && match.counter && <ScoreCard friendly={match.friendly} title="La otra versión" proposal={match.counter} people={people} viewerId={me.id} full />}
+        {!match.final && showScores && match.counter && <ScoreCard friendly={match.friendly} title="La otra versión" proposal={match.counter} people={people} viewerId={me.id} full={inside} />}
       </MatchPanel>
     </div>
   );

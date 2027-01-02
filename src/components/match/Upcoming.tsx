@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { capital, dayShort } from '@/lib/domain/time';
 import type { MatchView } from '@/lib/view/match-view';
 import { withOrigin } from '@/lib/view/origin';
-import { joinNames } from '@/lib/view/text';
+import { joinNames, keepInitial } from '@/lib/view/text';
 import { CourtLine } from './CourtLine';
 import { Face } from './Pista';
 import { Tag } from './Tag';
@@ -20,7 +20,7 @@ type Props = {
 /** Un partido por jugar, en pocas líneas: cuándo, con quién, quién falta y cómo va la pista. */
 export function Upcoming({ match: m, note, children }: Props) {
   const others = m.seats.filter((s) => !s?.isMe);
-  const names = others.flatMap((s) => (s ? [s.name.replace(/ (?=\S+$)/, '\u00a0')] : []));
+  const names = others.flatMap((s) => (s ? [keepInitial(s.name)] : []));
   return (
     <article className="tarjeta relative flex flex-col gap-2 p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">

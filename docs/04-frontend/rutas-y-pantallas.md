@@ -14,13 +14,13 @@
 | `/baja/[id]` | Decir por qué se ha borrado la cuenta | Público, con el enlace del correo. Una vez, 30 días |
 | `/alta` | Solicitud y su estado | Sesión |
 | `/nivel` | Cuestionario | Sesión, con la solicitud ya enviada |
-| `/app` | Partidos por día | Socio |
+| `/app` | Inicio: próximo partido, tareas y partidos por día | Socio |
 | `/app/partidos/nuevo` | Crear o repetir un partido | Socio. Sin nivel, pide antes el cuestionario |
 | `/app/partidos/[id]` | Ficha del partido | Socio que puede verlo |
 | `/app/partidos/[id]/resultado` | Apuntar o corregir el resultado | Jugador |
 | `/app/mis-partidos` | Tareas, próximos, en espera y jugados | Socio |
-| `/app/avisame` | Cuándo le viene bien jugar | Socio |
-| `/app/quiero` | «Quiero jugar»: días libres y propuestas | Socio |
+| `/app/avisame` | «Mis alertas»: cuándo le viene bien jugar | Socio |
+| `/app/quiero` | «Buscar compañeros»: días libres y propuestas | Socio |
 | `/app/avisos` | Avisos | Socio |
 | `/app/companeros` | Compañeros e invitaciones silenciadas | Socio |
 | `/app/competiciones` | Torneos y liga | Socio |
@@ -39,6 +39,7 @@
 | Sección | Permiso |
 |---|---|
 | `resumen` | `socios` |
+| `indicadores` | `socios` |
 | `solicitudes` | `altas` |
 | `resultados` | `resultados` |
 | `socios` | `socios` |
@@ -69,6 +70,7 @@
 | `de` | Varias | De dónde se viene, para «Volver» |
 | `tarea` | Ficha | Tarea que hay que enseñar primero |
 | `repetir` | Crear | Partido que se repite |
+| `enlace` | `/alta` | Código del partido al que invitaron, para conservarlo |
 | `next` | `/login` | Adónde ir después. Solo rutas internas |
 
 ## Redirecciones

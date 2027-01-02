@@ -88,7 +88,7 @@ Código: `src/lib/domain/conditions.ts`. Solo el organizador, antes de empezar y
 Código: `src/lib/service/shared.ts` y `src/lib/view/preview.ts`.
 
 - Quien juega comparte un enlace **con pase**. Quien no juega comparte otro sin él, que solo vale para partidos abiertos.
-- Al pegar el enlace sale una vista previa: día, hora, condiciones, pista, plazas libres y guardadas, y las iniciales y el
+- Al pegar el enlace de un partido abierto sale una vista previa (en uno privado, la imagen general): día, hora, condiciones, pista, plazas libres y guardadas, y las iniciales y el
   nivel de cada jugador. **Nunca nombres ni fotos**, porque la ve cualquiera que reciba el enlace.
 - Un partido empezado, cancelado o de competición enseña la imagen general.
 - La app de mensajería guarda la imagen al enviar el mensaje: no cambia si después entra alguien.
@@ -132,24 +132,27 @@ Código: `src/lib/domain/waitlist.ts`. Máximo, 6 personas por partido.
 
 - Cada partido admite 8 invitaciones y cada persona envía 20 al día como máximo.
 - Una invitación normal **no guarda plaza**: entran los primeros que aceptan. Sí la guardan unirse en pareja y proponer desde
-  «Quiero jugar».
+  «Buscar compañeros».
 - Se guardan hasta 30 compañeros, y solo personas con las que ya se ha jugado.
 - Se puede invitar a los compañeros guardados y a las últimas 30 personas con las que se ha jugado.
 - Solo se silencia a quien te ha invitado, y no se le comunica.
 
-## 6. «Avísame»
+## 6. Mi disponibilidad
+
+### «Mis alertas» (antes, «Avísame»)
 
 - Siete días por tres franjas: mañana (hasta las 13:59), tarde (de 14:00 a 17:59) y noche (desde las 18:00).
 - Se avisa 10 minutos después de abrirse la plaza, si el partido sigue abierto y faltan 90 minutos o más.
 - Un aviso por partido y persona. Como mucho, 2 al día suenan en el móvil; el resto queda en la app.
 
-### «Quiero jugar»
+### «Esta semana · Buscar compañeros» (antes, «Quiero jugar»)
 
 Código: `src/lib/service/wishes.ts`.
 
 - Se marcan días sueltos, de mañana a dentro de 7 días, por franjas. Se borran al pasar el día.
-- La app dice **cuánta gente hay, nunca quién**. Cuenta a quien ha marcado esa franja aquí o en «Avísame», con nivel
+- La app dice **cuánta gente hay, nunca quién**. Cuenta a quien ha marcado esa franja aquí o en «Mis alertas», con nivel
   parecido, el día libre, sin otra plaza guardada y sin silencios entre ellos.
+- Con menos de 3 personas más, la app dice que aún no hay gente suficiente, sin el número.
 - Con 3 personas más se puede elegir la hora. Se crea un partido abierto, de nivel parecido y para todos, con plaza guardada
   para tres: primero quien lo marcó aquí y después el nivel más cercano. Nadie entra sin aceptar.
 - Una propuesta por persona y día, aunque se cancele.

@@ -35,7 +35,7 @@ Socios del club.
 | Alta con revisión manual y cuestionario de nivel | Consultar el censo del club |
 | Partidos abiertos, privados, amistosos y mixtos | Reservar o pagar la pista |
 | Lista de espera, invitaciones y repetir partido | Buscador de socios |
-| «Avísame» y «Quiero jugar»: cuánta gente hay, sin nombres | Invitados que no son socios |
+| «Mis alertas» y «Buscar compañeros»: cuánta gente hay, sin nombres | Invitados que no son socios |
 | Resultado con confirmación y revisión | Clasificación general de socios |
 | Torneos y liga por parejas | Torneos de un día: el club permite un turno por persona y día |
 | Mensajes entre los jugadores de un partido | Mensajes privados entre socios |

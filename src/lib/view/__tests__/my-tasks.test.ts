@@ -47,14 +47,14 @@ describe('ninguna tarea se pierde ni se cuenta dos veces', () => {
     const { own, first, rest } = splitTasks(tasks, 'reserva', now);
     expect([own?.id, first.map((t) => t.id), rest.map((t) => t.id)]).toEqual(['reserva', ['plaza'], ['invitacion', 'f', 'resultado']]);
   });
-  it.each([[0, 0, 0], [1, 1, 0], [5, 1, 4]])('con %i tareas', (n, first, rest) => {
+  it.each([[0, 0, 0], [1, 1, 0], [5, 2, 3]])('con %i tareas', (n, first, rest) => {
     const split = splitTasks(tasks.slice(0, n), null, now);
     expect([split.first.length, split.rest.length]).toEqual([first, rest]);
   });
   it('otro plazo inminente también queda a la vista', () => {
     const second = withId('otra', { ...held, waiting: wait(at('2026-12-25', '18:00')) });
     const all = myTasks({ ...input, hopeful: [held, second] });
-    expect(splitTasks(all, null, now).first.map((t) => t.id)).toEqual(['plaza', 'otra']);
+    expect(splitTasks(all, null, now).first.map((t) => t.id)).toEqual(['plaza', 'otra', 'reserva']);
   });
   it('anuncia el total', () => {
     expect([tasksText(1), tasksText(7)]).toEqual(['Ver la tarea', 'Ver las 7 tareas']);

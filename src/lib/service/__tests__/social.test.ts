@@ -126,7 +126,9 @@ describe('repetir y compañeros', () => {
   it('crea un privado con uno dentro y tres invitados, una sola vez (15, 16, 17)', async () => {
     at('2026-12-27', '10:00');
     const { id } = await source();
-    const again = (actor: string) => matches.createMatch(deps, actor, input({ day: '2027-01-02', visibility: 'privado', repeatOf: id }));
+    const others = (actor: string) => ['a', 'b', 'c', 'd'].filter((x) => x !== actor);
+    const again = (actor: string, invite = others(actor)) => matches.createMatch(deps, actor, input({ day: '2027-01-02', visibility: 'privado', repeatOf: id, invite }));
+    await expect(again('a', ['e'])).rejects.toThrow('tus compañeros');
     const race = await Promise.allSettled([again('a'), again('b')]);
     expect(race.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     const live = await store.social.repeatOf(id);
@@ -135,6 +137,14 @@ describe('repetir y compañeros', () => {
     await matches.joinMatch(deps, guest, live!.id, 2, null);
     await expect(matches.joinMatch(deps, 'e', live!.id, 3, null)).rejects.toThrow('No encontramos');
     await expect(again('e')).rejects.toThrow('No encontramos');
+  });
+
+  it('repetir no invita a nadie sin decirlo, ni arrastra pista, resultado ni enlace', async () => {
+    at('2026-12-27', '10:00');
+    const old = await source();
+    const m = await matches.createMatch(deps, 'a', input({ day: '2027-01-02', visibility: 'privado', repeatOf: old.id }));
+    expect(m).toMatchObject({ invites: [], court: { state: 'sin_reservar' }, proposal: null, final: null, waiting: [] });
+    expect([m.players.length, m.code === old.code]).toEqual([1, false]);
   });
 
   it('solo guarda a quien ha jugado con uno, e invita sin delatar a quien silencia (18, 19)', async () => {

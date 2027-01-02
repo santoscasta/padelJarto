@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: LayoutProps<'/app'>) {
       <a href="#contenido" className="sr-only z-50 rounded-campo bg-blanco px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
       <header className="cabecera sobre-cesped bg-cesped-hondo pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex min-h-14 max-w-[1240px] items-center gap-3 px-4 lg:min-h-16 lg:px-8 xl:gap-8">
-          <Link href="/app" aria-label="Pádel Náutico, ver partidos" className="cabecera-marca"><Brand /></Link>
+          <Link href="/app" aria-label="Pádel Náutico, ir a Inicio" className="cabecera-marca"><Brand /></Link>
           <TopNav admin={admin} />
           <div className="ml-auto flex items-center lg:ml-0">
             <NewsButton news={newsFor(role)} mail={suggestionsMail()} />

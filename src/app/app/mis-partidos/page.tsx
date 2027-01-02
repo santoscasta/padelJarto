@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { Tag } from '@/components/match/Tag';
 import { Empty } from '@/components/ui/Notice';
 import { formatLevelFine } from '@/lib/domain/level';
-import { resultOpensAt, statusTag, teamsFromSeats, type Match } from '@/lib/domain/match';
+import { resultOpensAt, teamsFromSeats, type Match } from '@/lib/domain/match';
 import type { LevelChange } from '@/lib/domain/rating';
 import { scoreText } from '@/lib/domain/score';
 import { dayCompact, dayLong } from '@/lib/domain/time';
@@ -22,6 +22,7 @@ import { matchView, type People } from '@/lib/view/match-view';
 import { expiryOf, hopesOf, splitTasks } from '@/lib/view/my-tasks';
 import { withOrigin } from '@/lib/view/origin';
 import { placeOf } from '@/lib/view/standing';
+import { courtDuty, statusTag } from '@/lib/view/situation';
 import { joinNames } from '@/lib/view/text';
 
 export const metadata: Metadata = { title: 'Mis partidos' };
@@ -42,7 +43,7 @@ function PlayedRow({ match: m, me, people, level }: { match: Match; me: string; 
       <span className="min-w-0">
         <Link href={withOrigin(`/app/partidos/${m.id}`, 'mis-partidos')} className="font-semibold after:absolute after:inset-0 hover:underline">
           <span className="sr-only">{dayLong(m.day)}, {m.time}, </span>Con {joinNames(names(own))}
-          <span className="sr-only">, {outcome?.toLowerCase() ?? statusTag(m).text.toLowerCase()}</span>
+          <span className="sr-only">, {outcome?.toLowerCase() ?? statusTag(m, me).text.toLowerCase()}</span>
         </Link>
         <span className="block text-menor text-tinta-suave">contra {joinNames(names(rivals))}</span>
       </span>
@@ -52,15 +53,15 @@ function PlayedRow({ match: m, me, people, level }: { match: Match; me: string; 
           <span className="cifras block">{scoreText(result.sets, mineIsB)}</span>
           {(m.friendly || move) && <span className="cifras block text-menor text-tinta-suave">{m.friendly ? 'Amistoso' : move}</span>}
         </span>
-      ) : <Tag tag={statusTag(m)} className="col-start-2 justify-self-start sm:col-start-3" />}
+      ) : <Tag tag={statusTag(m, me)} className="col-start-2 justify-self-start sm:col-start-3" />}
     </li>
   );
 }
 
-/** Quién se ocupa de la pista mientras no esté reservada. */
-function courtDuty(m: Match, me: string, people: People): string | null {
-  if (m.status !== 'programado' || m.court.state !== 'sin_reservar') return null;
-  return m.bookerId === me ? 'Te encargas tú.' : `Se encarga ${shortName(people.get(m.bookerId))}`;
+/** Quién se ocupa de la pista mientras no esté reservada, y desde cuándo se puede. */
+function dutyText(m: Match, me: string, people: People, now: number): string | null {
+  const duty = courtDuty(m, me, shortName(people.get(m.bookerId)), now);
+  return duty && [duty.text, duty.opens].filter(Boolean).join('. ');
 }
 
 export default async function MyMatchesPage({ searchParams }: PageProps<'/app/mis-partidos'>) {
@@ -117,8 +118,8 @@ export default async function MyMatchesPage({ searchParams }: PageProps<'/app/mi
             <section aria-labelledby="proximos" className="flex flex-col gap-3">
               <h2 id="proximos" className="text-seccion">{next.length === 1 ? 'Tu próximo partido' : 'Tus próximos partidos'}</h2>
               {next.map((m, i) => (
-                <Upcoming key={m.id} match={view(m)} note={courtDuty(m, me.id, people)}>
-                  {i === 0 && own && <Link href={withOrigin(own.href, 'mis-partidos')} className="boton boton-principal">{own.text}</Link>}
+                <Upcoming key={m.id} match={view(m)} note={dutyText(m, me.id, people, now)}>
+                  {i === 0 && own && <Link href={withOrigin(own.href, 'mis-partidos')} className="boton boton-principal">{own.text === 'Te toca reservar' ? 'Reservar la pista' : own.text}</Link>}
                 </Upcoming>
               ))}
             </section>

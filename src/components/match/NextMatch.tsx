@@ -3,13 +3,13 @@ import { ChevronRight, Plus } from 'lucide-react';
 import { capital, dayShort, type Day } from '@/lib/domain/time';
 import { nearName } from '@/lib/view/calendar';
 import type { MatchView } from '@/lib/view/match-view';
-import { joinNames } from '@/lib/view/text';
+import { joinNames, keepInitial } from '@/lib/view/text';
 import { Face } from './Pista';
 
 /** Tu próximo partido: cuándo, con quién y qué falta, en un vistazo. */
 export function NextMatch({ match: m, today, todo }: { match: MatchView; today: Day; todo: string | null }) {
   const others = m.seats.filter((s) => !s?.isMe);
-  const names = others.flatMap((s) => (s ? [s.name.replace(/ (?=\S+$)/, '\u00a0')] : []));
+  const names = others.flatMap((s) => (s ? [keepInitial(s.name)] : []));
   const state = [m.tag.text, todo ?? m.court?.text].filter(Boolean).join(' · ');
   return (
     <Link href={`/app/partidos/${m.id}`} className="proximo">

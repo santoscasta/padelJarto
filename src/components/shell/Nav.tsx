@@ -2,10 +2,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Bell, CalendarCheck, CircleUserRound, Plus, Search } from 'lucide-react';
+import { Bell, CalendarCheck, CircleUserRound, House, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { createHref, rememberDay } from '@/lib/view/create-day';
-import { bottomTab, sectionOf } from '@/lib/view/nav';
+import { bottomTab, placeOf, sectionOf } from '@/lib/view/nav';
 
 /** «Crear» lleva siempre el último día que se miró en Partidos. */
 function useCreateHref(): string {
@@ -18,10 +18,10 @@ function useCreateHref(): string {
 }
 
 export function BottomNav() {
-  const current = bottomTab(usePathname());
+  const current = bottomTab(usePathname(), useSearchParams().get('de'));
   const create = useCreateHref();
   const items = [
-    { href: '/app', text: 'Partidos', Icon: Search, section: 'partidos' },
+    { href: '/app', text: 'Inicio', Icon: House, section: 'partidos' },
     { href: create, text: 'Crear', Icon: Plus, section: 'crear' },
     { href: '/app/mis-partidos', text: 'Mis partidos', Icon: CalendarCheck, section: 'mis-partidos' },
     { href: '/app/perfil', text: 'Perfil', Icon: CircleUserRound, section: 'perfil' },
@@ -47,14 +47,14 @@ export function BottomNav() {
 const topLink = (active: boolean) => cn('flex min-h-12 items-center gap-2 whitespace-nowrap border-b-3 px-2 font-semibold text-blanco xl:px-3',
   active ? 'border-oro' : 'border-transparent hover:border-blanco');
 const TOP = [
-  { href: '/app', text: 'Partidos', section: 'partidos' },
+  { href: '/app', text: 'Inicio', section: 'partidos' },
   { href: '/app/mis-partidos', text: 'Mis partidos', section: 'mis-partidos' },
   { href: '/app/competiciones', text: 'Torneos y liga', section: 'torneos' },
   { href: '/app/perfil', text: 'Perfil', section: 'perfil' },
 ] as const;
 
 export function TopNav({ admin }: { admin: { pending: number } | null }) {
-  const current = sectionOf(usePathname());
+  const current = placeOf(usePathname(), useSearchParams().get('de'));
   const create = useCreateHref();
   return (
     <nav aria-label="Principal" className="hidden flex-1 lg:block">

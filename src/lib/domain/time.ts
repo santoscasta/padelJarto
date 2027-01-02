@@ -92,6 +92,8 @@ function calendar(day: Day): { weekday: string; date: number; month: string } {
   return { weekday, date: d, month: MONTHS[m - 1] };
 }
 
+/** El lunes de la semana de ese día. */
+export const mondayOf = (day: Day): Day => addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7));
 export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const weekdayOf = (day: Day): string => calendar(day).weekday;

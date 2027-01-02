@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { saveAvailability } from '@/app/actions/social';
 import { ErrorText } from '@/components/ui/Notice';
+import { UnsavedGuard } from '@/components/ui/UnsavedGuard';
 import { useAct } from '@/components/ui/useAct';
 import { BANDS, slotsSummary, type Availability, type SlotKey } from '@/lib/domain/availability';
 import { cn } from '@/lib/utils/cn';
@@ -33,7 +34,7 @@ export function AvailabilityForm({ initial }: { initial: Availability }) {
   return (
     <form className="disponibilidad flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); run(() => saveAvailability(on, slots), () => setSaved({ on, slots })); }}>
       <button type="button" role="switch" aria-checked={on} onClick={() => setOn(!on)} className="tarjeta flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-left font-semibold">
-        Proponerme partidos de mi nivel<span className="interruptor" aria-hidden="true" />
+        <span>Proponerme partidos de mi nivel<span className="block text-menor font-normal text-tinta-suave">{on ? 'Apágalo para pausar. Guardamos tus franjas 90 días.' : 'En pausa'}</span></span><span className="interruptor" aria-hidden="true" />
       </button>
       <div className="semana">
         <div className="semana-cabecera" aria-hidden="true">
@@ -54,10 +55,11 @@ export function AvailabilityForm({ initial }: { initial: Availability }) {
           </div>
         ))}
       </div>
-      <p role="status"><strong className="block">{!on ? 'No te proponemos partidos' : slots.length > 0 ? 'Te propondremos partidos' : 'Elige cuándo puedes jugar'}</strong>{slotsSummary(slots)}</p>
+      <p role="status"><strong className="block">{dirty && 'Sin guardar · '}{!on ? 'No te proponemos partidos' : slots.length > 0 ? 'Te propondremos partidos' : 'Elige cuándo puedes jugar'}</strong>{slotsSummary(slots)}</p>
+      <UnsavedGuard dirty={dirty && !pending} />
       <div ref={bar} className={cn('flex flex-col gap-3', dirty && 'guardar-fijo')}>
         <ErrorText>{error}</ErrorText>
-        <button className="boton boton-principal" disabled={pending}>{pending ? 'Guardando…' : dirty ? 'Guardar cambios' : 'Guardar disponibilidad'}</button>
+        <button className="boton boton-principal" disabled={pending || !dirty}>{pending ? 'Guardando…' : dirty ? 'Guardar cambios' : 'Guardar disponibilidad'}</button>
       </div>
     </form>
   );

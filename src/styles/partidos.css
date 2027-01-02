@@ -37,6 +37,11 @@
 }
 @media (min-width: 1280px) { .dia-palabra { display: inline; } }
 
+/* Día anterior y siguiente */
+.paso-dia { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-campo); background: var(--color-blanco); box-shadow: inset 0 0 0 1px var(--color-borde); }
+.paso-dia:is(a):hover { background: var(--color-brote); }
+.paso-dia[aria-disabled] { background: none; box-shadow: inset 0 0 0 1px var(--color-linea); color: var(--color-borde); }
+
 /* Dos o tres opciones que se excluyen, en una sola pieza. */
 .segmentos { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--color-linea); }
 .segmento {

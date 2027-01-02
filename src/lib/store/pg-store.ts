@@ -3,7 +3,7 @@ import { MAX_DEVICES, type Device } from '@/lib/domain/device';
 import { PROVISIONAL_MATCHES } from '@/lib/domain/level';
 import type { NoticeDraft } from '@/lib/domain/match';
 import type { MemberRole } from '@/lib/domain/roles';
-import { addDays, dayOf } from '@/lib/domain/time';
+import { addDays, dayOf, instant } from '@/lib/domain/time';
 import { dropExpired } from '../../../scripts/backup.mjs';
 import type { Db } from './db';
 import { MATCH, MEMBER } from './sql';
@@ -186,6 +186,19 @@ export class PgStore implements Store {
       court30: { sin_reservar: n(g.c_sin), reservada: n(g.reserved30), no_conseguida: n(g.c_no) },
     };
   }
+
+  async activity(from: string) {
+    const [matches, approved, [first]] = await Promise.all([
+      this.list(matchFrom, `${MATCH} where m.day >= $1::date or m.created_at >= $2`, from, iso(instant(from, '00:00'))),
+      this.all(`select id, decided_at from club_members where status = 'aprobado' and decided_at >= $1`, iso(instant(from, '00:00'))),
+      this.all('select min(created_at) as at from club_matches'),
+    ]);
+    return {
+      matches, approved: approved.map((r) => ({ id: String(r.id), at: new Date(r.decided_at as string).getTime() })),
+      first: first.at ? new Date(first.at as string).getTime() : null,
+    };
+  }
+
   async commit(change: Commit) {
     const [row] = await this.all('select club_commit($1::jsonb) as r', JSON.stringify(commitPayload(change, this.clock())));
     return row.r as CommitResult;

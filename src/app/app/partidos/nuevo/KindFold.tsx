@@ -18,7 +18,7 @@ export function KindFold({ summary, kinds, kind, onKind, friendly, onFriendly, l
   return (
     <details className="plegado">
       <summary className="flex min-h-12 items-center justify-between gap-3">
-        <span><strong className="block">Tipo de partido</strong><span className="text-tinta-suave">{summary}</span></span>
+        <span>{summary}</span><span className="sr-only">. Cambiar el tipo de partido</span>
         <ChevronDown aria-hidden="true" />
       </summary>
       <div className="flex flex-col gap-5 pt-4">
@@ -30,10 +30,10 @@ export function KindFold({ summary, kinds, kind, onKind, friendly, onFriendly, l
           </div>
         )}
         <Choice
-          name="cuenta" legend="¿Cuenta para el nivel?" value={friendly ? 'amistoso' : 'cuenta'} onChange={(v) => onFriendly(v === 'amistoso')}
+          name="cuenta" legend="¿Puntuable o amistoso?" value={friendly ? 'amistoso' : 'cuenta'} onChange={(v) => onFriendly(v === 'amistoso')}
           options={[
-            { value: 'cuenta', label: 'Sí', hint: 'El resultado mueve el nivel de los cuatro.' },
-            { value: 'amistoso', label: 'No, es amistoso', hint: 'Podéis apuntar el resultado, pero el nivel no cambia.' },
+            { value: 'cuenta', label: 'Puntuable', hint: 'Al confirmar el resultado, cambia el nivel de los cuatro.' },
+            { value: 'amistoso', label: 'Amistoso', hint: 'Podéis apuntar el resultado, pero el nivel no cambia.' },
           ]}
         />
       </div>

@@ -51,8 +51,8 @@ Los textos de `RuleError` los lee un socio: escríbelos para esa persona.
 |---|---|
 | `matches.ts` | Crear, unirse, pista, cancelar y resultado. También `command` y `settleDue` |
 | `seats.ts` | Lista de espera, invitaciones y repetir |
-| `social.ts` | «Avísame», compañeros, silencios y ausencias |
-| `wishes.ts` | «Quiero jugar» y sus propuestas |
+| `social.ts` | «Mis alertas», compañeros, silencios y ausencias |
+| `wishes.ts` | «Buscar compañeros» y sus propuestas |
 | `chat.ts` | Mensajes |
 | `members.ts` | Alta, nivel, cuenta y administración de socios |
 | `competitions.ts` | Poner al día y guardar competiciones |

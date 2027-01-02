@@ -13,7 +13,8 @@ import { busyOn, createMatch, playable } from './matches';
 const PLACES_TO_FILL = 3;
 const COURTS_PER_HOUR = 4;
 const TEXT_DAYS = 'Elige días de mañana a dentro de una semana.';
-/** `hours`: a cuáles puede proponer el partido. Vacío si aún no hay tres personas más, o si ya juega ese día. */
+/** `people`: 0 mientras no lleguen a tres; con menos, el número podría señalar a alguien.
+ * `hours`: a cuáles puede proponer el partido. Vacío si aún no hay tres personas más, o si ya juega ese día. */
 export type WishView = Wish & Readonly<{ people: number; hours: ReadonlyArray<Clock>; playing: boolean }>;
 type Player = Member & { elo: number };
 
@@ -44,7 +45,8 @@ async function hoursFor({ store, now }: Deps, { day, band }: Wish): Promise<Read
 async function look(deps: Deps, me: Player, wish: Wish): Promise<WishView> {
   if (await busyOn(deps, me.id, wish.day)) return { ...wish, people: 0, hours: [], playing: true };
   const people = (await others(deps, me, wish)).length;
-  return { ...wish, people, hours: people >= PLACES_TO_FILL ? await hoursFor(deps, wish) : [], playing: false };
+  if (people < PLACES_TO_FILL) return { ...wish, people: 0, hours: [], playing: false };
+  return { ...wish, people, hours: await hoursFor(deps, wish), playing: false };
 }
 
 /** Lo que ha marcado, con cuánta gente hay para cada franja. */

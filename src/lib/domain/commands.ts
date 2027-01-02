@@ -53,8 +53,10 @@ export function join(m: Match, actor: string, seat: Seat, ctx: Ctx): Outcome {
   fitsSeat(m, actor, seat, ctx);
   need(seatsFor(m, actor, ctx.person(actor).gender) > 0, 'La plaza está guardada para otra persona.');
   notKept(m, actor, seat);
+  // Quien tenía plaza guardada por su pareja o por una propuesta no estaba esperando.
+  const waited = m.waiting.some((w) => w.memberId === actor && !w.by && !(m.proposedBy && w.since === m.createdAt));
   const match: Match = {
-    ...m,
+    ...m, ...(m.covered !== undefined && { covered: m.covered + Number(waited) }),
     players: [...m.players, { memberId: actor, seat, joinedAt: ctx.now }],
     waiting: m.waiting.filter((w) => w.memberId !== actor),
     missed: m.missed.filter((w) => w.memberId !== actor),

@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Copias de trabajo de otras ramas, con sus propias compilaciones.
+    ".claude/worktrees/**",
     "out/**",
     "build/**",
     "coverage/**",

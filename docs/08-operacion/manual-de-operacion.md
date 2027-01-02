@@ -47,7 +47,7 @@ GitHub la apaga tras 60 días sin cambios en el repositorio. Para encenderla: Ac
 | `plazos:` | No se pudo borrar una cuenta caducada |
 | `[competiciones]` | Falló la puesta al día de un torneo o una liga |
 | `[espera]` | Falló un aviso de la lista de espera |
-| `[quiero jugar]` | Falló un aviso de «Quiero jugar» |
+| `[quiero jugar]` | Falló un aviso de «Buscar compañeros» |
 | `[historial]` | El cambio se hizo, pero no quedó anotado |
 | `[baja]` | Falló el correo o la respuesta de una baja |
 | `[copias]` | No se pudo borrar una copia caducada |

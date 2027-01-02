@@ -2,6 +2,7 @@
 import { takeCharge } from '@/app/actions/matches';
 import { ErrorText } from '@/components/ui/Notice';
 import { useAct } from '@/components/ui/useAct';
+import { cn } from '@/lib/utils/cn';
 import type { MatchDetail } from './detail';
 import type { SheetName } from './MatchSheets';
 
@@ -29,46 +30,51 @@ function Reserved({ detail: d, open }: Props) {
 function Book({ detail: d, open, first, failed }: Props & { failed: boolean }) {
   return (
     <div className="flex flex-col gap-3">
-      <button className={`boton ${first && d.step.do !== 'cambiar-hora' ? 'boton-principal' : 'boton-secundario'}`} onClick={() => open('reservar')}>Reservar en el Área de Socios</button>
+      <button className={`boton ${first && d.step.do !== 'cambiar-hora' ? 'boton-principal' : 'boton-secundario'}`} onClick={() => open('reservar')}>Ir al Área de Socios</button>
       {/* Si ya es el botón principal de la ficha, no se repite. */}
-      {d.step.do !== 'apuntar-pista' && <button className="boton boton-secundario" onClick={() => open('pista')}>Ya he reservado · Apuntar pista</button>}
+      {(d.duty || d.step.do !== 'apuntar-pista') && <button className="boton boton-secundario" onClick={() => open('pista')}>Ya he reservado · Apuntar pista</button>}
       {!failed && <button className="enlace min-h-12 self-start" onClick={() => open('sin-pista')}>No hay pista</button>}
+    </div>
+  );
+}
+
+/** Si se encarga otra persona, a quien mira no se le pide que reserve: puede relevarla o apuntar la pista si ya la hay. */
+function Relieve({ detail: d, open }: Props) {
+  const { run, pending, error } = useAct();
+  return (
+    <div className="flex flex-col gap-3">
+      <button className="boton boton-secundario" disabled={pending} onClick={() => run(() => takeCharge(d.view.id))}>{pending ? 'Guardando…' : 'Me encargo yo'}</button>
+      {d.canBook && d.duty && <button className="enlace min-h-12 self-start" onClick={() => open('pista')}>Ya hay pista: apuntarla</button>}
+      <ErrorText>{error}</ErrorText>
     </div>
   );
 }
 
 export function CourtBlock(props: Props) {
   const { detail: d, open, first = false } = props;
-  const { run, pending, error } = useAct();
   const failed = d.court.state === 'no_conseguida';
-
+  const { duty } = d;
   return (
-    <section className="tarjeta flex flex-col gap-4 p-4" aria-labelledby="titulo-pista">
-      <h2 id="titulo-pista" tabIndex={-1} className="text-seccion">{first && d.isBooker && d.court.state !== 'reservada' ? 'Te encargas de la pista' : 'Pista'}</h2>
+    <section className={cn('flex flex-col gap-3 p-4', first && duty?.mine && duty.now ? 'rounded-tarjeta bg-oro-suave' : 'tarjeta')} aria-labelledby="titulo-pista">
+      <h2 id="titulo-pista" tabIndex={-1} className="text-seccion">{duty ? duty.mine ? duty.text : 'Falta pista' : 'Pista'}</h2>
       {d.court.state === 'reservada' ? <Reserved {...props} /> : (
         <>
           {first && <p className="cifras font-semibold"><span className="inline-block first-letter:uppercase">{d.dayText}</span>, de {d.view.time} a {d.view.end}</p>}
-          <p>Pádel Náutico no reserva. Resérvala en el Área de Socios y apúntala aquí.</p>
-          {failed ? (
+          {duty && !duty.mine && <p>{stop(duty.text)}</p>}
+          {duty?.opens && <p>{duty.opens}.</p>}
+          {failed && (
             <p>
               <strong>No había pista a las {d.view.time}.</strong>{' '}
               {d.isOrganizer ? 'Cambia la hora o cancela el partido.' : `${d.organizer} puede cambiar la hora o cancelar.`}
             </p>
-          ) : (
-            !(first && d.isBooker) && <p>Sin reservar. {d.isBooker ? 'Te encargas tú.' : `Se encarga ${stop(d.booker)}`}</p>
           )}
-          {d.opens && <p>La reserva se abre el {d.opens}.</p>}
+          {(!duty || duty.mine) && <p>Pádel Náutico no reserva. Hazlo en el Área de Socios y apunta aquí la pista.</p>}
           {/* Fuera del bloque de reservar: también hace falta cuando ya no se puede reservar. */}
           {d.step.do === 'cambiar-hora' && <button className="boton boton-principal" onClick={() => open('hora')}>Cambiar la hora</button>}
-          {d.canBook && <Book {...props} failed={failed} />}
-          {!d.isBooker && (
-            <button className="boton boton-secundario" disabled={pending} onClick={() => run(() => takeCharge(d.view.id))}>
-              {pending ? 'Guardando…' : 'Me encargo yo'}
-            </button>
-          )}
+          {d.canBook && (!duty || duty.mine) && <Book {...props} failed={failed} />}
+          {!d.isBooker && <Relieve {...props} />}
         </>
       )}
-      <ErrorText>{error}</ErrorText>
     </section>
   );
 }

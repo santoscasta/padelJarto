@@ -1,6 +1,7 @@
 'use client';
 import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 import { useShowCurrent } from '@/components/ui/useShowCurrent';
 import { capital, dateNumber, dayLong, weekdayOf, type Day } from '@/lib/domain/time';
 import { cn } from '@/lib/utils/cn';
@@ -37,7 +38,16 @@ export function Calendar({ days, selected, children }: { days: ReadonlyArray<Day
 
 export const dayClass = (today: boolean, brief = false) => cn('dia', today && 'dia-hoy', brief && 'dia-breve');
 
-/** Los días de Partidos. Se recorre también con las flechas. */
+type Step = Readonly<{ href: string; name: string }> | null;
+/** El día de antes y el de después, para quien no desliza la tira. En el primero y el último, el botón se queda sin función. */
+export function DaySteps({ before, after }: { before: Step; after: Step }) {
+  const one = (to: Step, label: string, Icon: LucideIcon) => (to
+    ? <Link href={to.href} scroll={false} className="paso-dia" aria-label={`${label}, ${to.name}`}><Icon aria-hidden="true" size={22} /></Link>
+    : <span className="paso-dia" role="link" aria-disabled="true" aria-label={label}><Icon aria-hidden="true" size={22} /></span>);
+  return <div className="flex flex-none gap-2">{one(before, 'Día anterior', ChevronLeft)}{one(after, 'Día siguiente', ChevronRight)}</div>;
+}
+
+/** Los días de Inicio. Se recorre también con las flechas. */
 export function DayNav({ days, selected }: { days: ReadonlyArray<DayTile>; selected: string }) {
   const nav = useRef<HTMLElement>(null);
 

@@ -140,7 +140,7 @@ export type NewMatch = Readonly<{
   court: number | null;
   /** Amistoso: no mueve el nivel. */
   friendly?: boolean;
-  /** Partido que se repite: se invita a los otros tres. */
+  /** Partido que se repite. Solo se invita a quien diga `invite`, y tiene que haber jugado ese partido. */
   repeatOf?: string | null;
   invite?: ReadonlyArray<string>;
 }>;
@@ -156,7 +156,7 @@ export const busyOn = async (deps: Deps, memberId: string, day: Day, except?: st
 
 async function withInvites(deps: Deps, actor: string, m: Match, { repeatOf, invite = [] }: NewMatch): Promise<Outcome> {
   const repeated = repeatOf ? (await repeatInvitees(deps, actor, repeatOf)).map((p) => p.id) : [];
-  const ids = repeatOf ? repeated : invite;
+  const ids = invite;
   if (ids.length === 0) return { match: m, notices: [], levels: [] };
   const allowed = repeatOf ? repeated : await invitableIds(deps, actor);
   const muted = await checkInvitees(deps, actor, m, ids, allowed);
@@ -168,7 +168,7 @@ function draftOf(me: Member & { elo: number }, input: NewMatch, fixture: Fixture
   const kind: MatchKind = open ? input.kind : 'todos';
   const seat = fixture ? seatInFixture(fixture.teams, me.id) : SEATS.find((s) => seatFits(kind, s, me.gender)) ?? 1;
   return {
-    ...NO_EXTRA, known: [me.id], announceAt: open ? now + ANNOUNCE_DELAY_MS : null, repeatOf: input.repeatOf ?? null, fixture,
+    ...NO_EXTRA, known: [me.id], covered: 0, announceAt: open ? now + ANNOUNCE_DELAY_MS : null, repeatOf: input.repeatOf ?? null, fixture,
     friendly: !fixture && (input.friendly ?? false),
     id: randomUUID(), code: randomBytes(12).toString('base64url'), day: input.day, time: input.time,
     visibility: input.visibility,
@@ -186,7 +186,8 @@ function draftOf(me: Member & { elo: number }, input: NewMatch, fixture: Fixture
 /** Guarda plaza a quienes buscaban ese día y se lo dice. */
 async function withHeld(deps: Deps, out: Outcome, ids: ReadonlyArray<string>): Promise<Outcome> {
   if (ids.length === 0) return out;
-  const now = deps.now();
+  // El mismo instante en que se crea: así se distingue, al entrar, a quien se le guardó plaza de quien esperaba.
+  const now = out.match.createdAt;
   if (!canHold(out.match, now)) throw new RuleError(`${cmd.TEXT_TOO_LATE_TO_HOLD} Crea el partido y comparte el enlace.`);
   const people = await deps.store.getMembers(ids);
   const match: Match = { ...holdSeats(out.match, people, now), proposedBy: out.match.organizerId };

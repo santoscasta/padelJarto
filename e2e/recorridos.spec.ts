@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { as, withHeldSeat } from './helpers';
 
 test('alta: una persona nueva la pide, una gestora la aprueba y entra con su nivel', async ({ browser }) => {
@@ -61,7 +61,7 @@ test('pareja: entra quien se une y la otra persona recibe su plaza', async ({ br
 
 test('pista: quien la reserva apunta el número y lo ven los demás', async ({ browser }) => {
   const carmen = await as(browser, 5, '/app/mis-partidos');
-  await carmen.getByText('Reserva la pista y apúntala').first().click();
+  await carmen.getByRole('link', { name: 'Reservar la pista' }).first().click();
   await carmen.getByRole('button', { name: /Apuntar pista/ }).first().click();
   const sheet = carmen.getByRole('dialog');
   await sheet.getByRole('radio', { name: '3', exact: true }).check();
@@ -89,13 +89,14 @@ test('resultado: se apunta, la otra pareja confirma y cambia el nivel', async ({
 test('condiciones: quien organiza las cambia y nadie pierde su plaza', async ({ browser }) => {
   const jaime = await as(browser, 2, '/app/mis-partidos');
   await jaime.getByRole('main').getByRole('link', { name: /10:30/ }).first().click();
+  await jaime.getByText('Gestionar partido').click();
   await jaime.getByRole('button', { name: 'Cambiar las condiciones' }).click();
   const sheet = jaime.getByRole('dialog');
   await sheet.getByRole('radio', { name: /^Masculino/ }).check();
-  await sheet.getByRole('radio', { name: 'No, amistoso' }).check();
+  await sheet.getByRole('radio', { name: 'Amistoso', exact: true }).check();
   await sheet.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(sheet).toBeHidden();
-  await expect(jaime.getByText(/Masculino · Amistoso/)).toBeVisible();
+  await expect(jaime.getByText(/Masculino · Amistoso · Tú organizas/)).toBeVisible();
   await expect(jaime.getByRole('main')).toContainText('Raúl B');
 
   // El enlace de quien juega deja entrar a una mujer; quien solo mira la ficha no puede darse ese pase.
@@ -135,4 +136,64 @@ test('posiciones: con el partido completo, un jugador cambia las parejas y los d
   await expect(sheet).toBeHidden();
   const diego = await as(browser, 8, '/app/avisos');
   await expect(diego.getByText(/Pablo N\. ha cambiado las parejas/)).toBeVisible();
+});
+
+test('repetir: obliga a elegir día, invita solo a quien se marca y no arrastra la pista', async ({ browser }) => {
+  const marta = await as(browser, 1, '/app/mis-partidos');
+  await marta.getByRole('link', { name: /Con .*contra|Con / }).last().click();
+  await marta.getByRole('link', { name: 'Repetir partido' }).click();
+  const create = marta.getByRole('button', { name: /Crear e invitar a 3/ });
+  await create.click();
+  await expect(marta.getByText('Elige un día.')).toBeVisible();
+  // El último de la tira: nadie juega aún tan lejos.
+  await marta.getByRole('group', { name: 'Elige el día' }).getByRole('radio').last().check({ force: true });
+  await marta.getByRole('checkbox').first().uncheck();
+  await marta.getByRole('button', { name: /Crear e invitar a 2/ }).click();
+  await expect(marta).toHaveURL(/\/app\/partidos\/[0-9a-f-]{36}/);
+  await expect(marta.getByText('Falta pista').first()).toBeVisible();
+  await expect(marta.getByText('Faltan 3 jugadores').first()).toBeVisible();
+});
+
+/** Crea un partido para el último día de la tira, cuando en la muestra nadie juega todavía. */
+async function create(browser: Browser, person: number, time: string, patch: RegExp, button: string): Promise<Page> {
+  const page = await as(browser, person, '/app/partidos/nuevo');
+  await page.getByRole('group', { name: /^Día/ }).getByRole('radio').last().check({ force: true });
+  await page.getByRole('radio', { name: time }).check({ force: true });
+  await page.getByRole('radio', { name: patch }).check({ force: true });
+  await page.getByRole('button', { name: button }).click();
+  await expect(page).toHaveURL(/\/app\/partidos\/[0-9a-f-]{36}/);
+  return page;
+}
+async function takeSeat(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Unirme al partido' }).click();
+  await page.getByRole('dialog').locator('button.boton-principal').click();
+}
+
+test('última plaza: quien llega tarde con la página abierta se entera y puede esperar', async ({ browser }) => {
+  const clara = await create(browser, 18, '09:00', /Cualquiera/, 'Publicar partido');
+  const path = new URL(clara.url()).pathname;
+  for (const person of [12, 14]) {
+    const page = await as(browser, person, path);
+    await takeSeat(page);
+    await expect(page.getByRole('dialog')).toBeHidden();
+  }
+  const [first, late] = [await as(browser, 15, path), await as(browser, 16, path)];
+  await expect(late.getByRole('button', { name: 'Unirme al partido' })).toBeVisible();
+  await takeSeat(first);
+  await expect(first.getByText('Grupo completo').first()).toBeVisible();
+  // La página de `late` se cargó cuando aún quedaba una plaza.
+  await takeSeat(late);
+  await expect(late.getByText(/Está completo/).first()).toBeVisible();
+  await expect(late.getByRole('button', { name: /lista de espera/ })).toBeVisible();
+});
+
+test('invitación: quien aún no tiene acceso la conserva y un partido privado no enseña nada fuera', async ({ browser, request }) => {
+  const hugo = await create(browser, 17, '21:00', /Privado/, 'Crear partido privado');
+  const link = await hugo.getByRole('link', { name: /WhatsApp/ }).first().getAttribute('href');
+  const code = /\/p\/([\w-]+)/.exec(decodeURIComponent(link ?? ''))?.[1];
+  const html = await (await request.get(`/p/${code}`, { headers: { 'user-agent': 'WhatsApp/2.0' } })).text();
+  expect(html).not.toContain('21:00');
+  const nuria = await as(browser, 41, `/p/${code}`);
+  await expect(nuria.getByText(/Cuando te aprueben, verás el partido/)).toBeVisible();
+  expect(await nuria.evaluate(() => localStorage.getItem('invitacion-pendiente'))).toContain(String(code));
 });

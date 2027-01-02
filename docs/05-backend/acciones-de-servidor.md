@@ -45,8 +45,8 @@ historial.
 | `setMute` | Silencia a quien le ha invitado, o vuelve a permitirle | Socio |
 | `saveCompanions` | Guarda compañeros | Socio |
 | `removeCompanion` | Quita a un compañero | Socio |
-| `saveAvailability` | Guarda «Avísame» | Socio |
-| `saveWishes` | Guarda los días de «Quiero jugar» | Socio |
+| `saveAvailability` | Guarda «Mis alertas» | Socio |
+| `saveWishes` | Guarda los días de «Buscar compañeros» | Socio |
 | `proposeMatch` | Crea el partido y guarda plaza a tres personas | Socio |
 | `reportAbsences` | Marca quién no vino, o lo deshace | Socio |
 | `dismissAbsence` | Descarta una ausencia | `socios` |

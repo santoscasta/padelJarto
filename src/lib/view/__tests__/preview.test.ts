@@ -16,18 +16,18 @@ const reserved = { state: 'reservada', number: 2, holderId: 'a' } as const;
 it('la vista previa dice cuándo es, qué falta y qué plazas quedan, con las iniciales y el nivel de cada uno, sin nombres', () => {
   const p = previewOf(match(['ana-id', 'bea-id', 'cris-id'], { court: reserved }), people, now);
   expect(p).toEqual({
-    title: 'Sábado 26 a las 19:30 · Falta 1', details: ['Nivel 2,5–3,5', 'Puntuable', 'Pista 2 reservada'],
-    day: 'Sábado 26', time: '19:30', end: '21:00', tag: { text: 'Falta 1', tone: 'oro' },
+    title: 'Sábado 26 a las 19:30 · Falta 1 jugador', details: ['Nivel 2,5–3,5', 'Puntuable', 'Pista 2 reservada'],
+    day: 'Sábado 26', time: '19:30', end: '21:00', tag: { text: 'Falta 1 jugador', tone: 'oro' },
     seats: [{ state: 'ocupada', text: '3,9', initials: 'SO' }, { state: 'ocupada', text: '≈4,6', initials: 'SO' }, { state: 'ocupada', text: '', initials: 'SO' }, { state: 'libre', text: 'Libre' }],
   });
   expect(JSON.stringify(p)).not.toMatch(/ana|bea|cris|Secret|Ocult/i);
 });
-it('en un mixto dice para quién es la plaza, y en uno privado no dice el nivel', () => {
+it('en un mixto dice para quién es la plaza, y de uno privado no cuenta nada', () => {
   expect(previewOf(match(['a'], { kind: 'mixto' }), people, now)?.seats.map((x) => x.text)).toEqual(['', 'Hombre', 'Mujer', 'Hombre']);
-  expect(previewOf(match(['a'], { visibility: 'privado', friendly: true }), people, now)?.details).toEqual(['Amistoso', 'Pista pendiente']);
+  expect(previewOf(match(['a'], { visibility: 'privado', friendly: true }), people, now)).toBeNull();
 });
 it('completo se dice, y una plaza guardada no sale como libre', () => {
-  expect(previewOf(match(FOUR), people, now)?.title).toBe('Sábado 26 a las 19:30 · Completo');
+  expect(previewOf(match(FOUR), people, now)?.title).toBe('Sábado 26 a las 19:30 · Grupo completo');
   const held = match(['a', 'b', 'c'], { waiting: [{ memberId: 'x', since: now, until: now + 3_600_000 }] });
   expect(previewOf(held, people, now)).toMatchObject({ tag: { text: 'Esperando respuesta' }, seats: [{}, {}, {}, { state: 'guardada' }] });
 });

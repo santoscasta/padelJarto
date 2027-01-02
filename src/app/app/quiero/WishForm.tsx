@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { saveWishes } from '@/app/actions/social';
 import { ErrorText } from '@/components/ui/Notice';
+import { UnsavedGuard } from '@/components/ui/UnsavedGuard';
 import { useAct } from '@/components/ui/useAct';
-import { BANDS, type Wish } from '@/lib/domain/availability';
+import { BANDS, wishesSummary, type Wish } from '@/lib/domain/availability';
 import { capital } from '@/lib/domain/time';
 import { cn } from '@/lib/utils/cn';
 
@@ -36,6 +37,8 @@ export function WishForm({ days, initial }: { days: ReadonlyArray<DayRow>; initi
           </div>
         ))}
       </div>
+      <p role="status"><strong className="block">{dirty ? 'Sin guardar' : saved.length > 0 ? 'Guardado' : 'Elige cuándo puedes jugar'}</strong>{wishesSummary(marked)}</p>
+      <UnsavedGuard dirty={dirty && !pending} />
       <div className={cn('flex flex-col gap-3', dirty && 'guardar-fijo')}>
         <ErrorText>{error}</ErrorText>
         <button className="boton boton-principal" disabled={pending || !dirty}>{pending ? 'Guardando…' : 'Guardar mis días'}</button>

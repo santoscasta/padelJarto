@@ -54,7 +54,7 @@ export default async function SharedLinkPage({ params }: PageProps<'/p/[codigo]'
       </Plain>
     );
   }
-  if (viewer) redirect('/alta?enlace=1');
+  if (viewer) redirect(`/alta?enlace=${encodeURIComponent(codigo)}`);
   return (
     <Plain>
       <h1 className="text-pagina">Te han invitado a un partido de pádel</h1>

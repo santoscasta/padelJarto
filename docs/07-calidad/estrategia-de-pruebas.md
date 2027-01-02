@@ -14,16 +14,16 @@
 
 La mayor parte del esfuerzo está en las reglas: es donde un error mueve un nivel o deja a alguien sin plaza.
 
-## Estado a 1 de enero de 2027
+## Estado a 2 de enero de 2027
 
 | Medida | Valor | Mínimo exigido |
 |---|---|---|
-| Pruebas | 831 en 116 archivos, todas pasan | — |
-| Recorridos | 7, todos pasan | Todos |
+| Pruebas | 883 en 123 archivos, todas pasan | — |
+| Recorridos | 10, todos pasan | Todos |
 | Sentencias | 95,9 % | 80 % |
 | Líneas | 97,5 % | 80 % |
-| Funciones | 94,6 % | 80 % |
-| Ramas | 89,3 % | 75 % |
+| Funciones | 94,9 % | 80 % |
+| Ramas | 89,4 % | 75 % |
 
 La cobertura se mide **solo en la lógica** (`domain`, `service`, `store`, `view`, `auth` y utilidades). No incluye pantallas
 ni acciones de servidor. La lista exacta está en `vitest.config.mts`.
@@ -64,12 +64,15 @@ navegador con `npx playwright install chromium`.
 | Recorrido | Qué comprueba |
 |---|---|
 | Alta | Una persona la pide, una gestora la aprueba y entra con su nivel |
-| Quiero jugar | Se propone un partido, se guardan tres plazas y una persona invitada acepta |
+| Buscar compañeros | Se propone un partido, se guardan tres plazas y una persona invitada acepta |
 | Pareja | Entra quien se une y la otra persona recibe su plaza |
 | Pista | Quien reserva apunta el número y lo ven los demás |
 | Resultado | Se apunta, la otra pareja confirma y cambia el nivel |
 | Condiciones | El organizador las cambia y nadie pierde su plaza. La vista previa del enlace no lleva nombres |
 | Posiciones | Un jugador cambia las parejas y los demás lo ven |
+| Repetir | Obliga a elegir día, invita solo a quien se marca y no arrastra la pista |
+| Última plaza | Quien llega tarde se entera y puede esperar |
+| Invitación | Se conserva hasta tener acceso, y un partido privado no enseña nada fuera |
 
 ## Integración continua
 

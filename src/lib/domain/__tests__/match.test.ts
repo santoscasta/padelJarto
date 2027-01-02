@@ -2,7 +2,7 @@ import { joinBlock } from '../access';
 import { describe, expect, it } from 'vitest';
 import { advance, nextAt } from '../advance';
 import * as c from '../commands';
-import { statusTag, type Joiner, type Match } from '../match';
+import type { Joiner, Match } from '../match';
 import { eloOf } from '../level';
 import { DAY_MS, HOUR, MINUTE, startOf } from '../time';
 import { at, ctx, FOUR, match, person, SATURDAY, TEAMS, WIN } from './helpers';
@@ -108,7 +108,7 @@ describe('pista', () => {
   it('sin pista, el organizador cambia la hora y se vuelve a empezar', () => {
     const none = c.noCourt(match(FOUR), 'b', ctx(now));
     expect(none.notices).toHaveLength(3);
-    expect(statusTag(none.match).text).toBe('No hay pista');
+    expect(none.match.court.state).toBe('no_conseguida');
     expect(() => c.changeTime(none.match, 'b', '18:00', ctx(now))).toThrow(/organiza/);
     const moved = c.changeTime(none.match, 'a', '18:00', ctx(now));
     expect(moved.match).toMatchObject({ time: '18:00', court: { state: 'sin_reservar' } });
@@ -266,17 +266,5 @@ describe('plazos', () => {
     const review = c.rejectCounter(disputed(), 'a', ctx(start + 4 * HOUR)).match;
     for (const m of [match(), played, proposed(), disputed(), review]) expect(nextAt(m)).toBeGreaterThan(0);
     expect(nextAt(match())).toBeLessThan(startOf(match()));
-  });
-});
-
-describe('etiquetas', () => {
-  it('sigue la tabla del diseño', () => {
-    expect(statusTag(match(['a'])).text).toBe('Faltan 3');
-    expect(statusTag(match(['a', 'b', 'c']))).toEqual({ text: 'Falta 1', tone: 'oro' });
-    expect(statusTag(match(FOUR)).text).toBe('Completo · Falta pista');
-    expect(statusTag(c.setCourt(match(FOUR), 'a', 2, 'a', ctx(now)).match).text).toBe('Listo · Pista 2');
-    expect((['por_resultado', 'propuesto', 'en_revision', 'cerrado', 'sin_resultado', 'cancelado'] as const)
-      .map((status) => statusTag(match(FOUR, { status })).text))
-      .toEqual(['Falta el resultado', 'Por confirmar', 'En revisión', 'Terminado', 'Sin resultado', 'Cancelado']);
   });
 });

@@ -29,9 +29,9 @@ césped y la acción; el **oro señala lo que falta o te toca**; el azul es el r
 |---|---|---|
 | ![Crear partido en el móvil](pantallas/movil-crear.webp) | ![Mis partidos en el móvil](pantallas/movil-mis-partidos.webp) | ![Perfil en el móvil](pantallas/movil-perfil.webp) |
 
-| Quiero jugar | Torneos y liga |
+| Buscar compañeros | Torneos y liga |
 |---|---|
-| ![Quiero jugar en el móvil](pantallas/movil-quiero.webp) | ![Torneos y liga en el móvil](pantallas/movil-competiciones.webp) |
+| ![Buscar compañeros en el móvil](pantallas/movil-quiero.webp) | ![Torneos y liga en el móvil](pantallas/movil-competiciones.webp) |
 
 Capturas de la versión de muestra, con personas inventadas.
 

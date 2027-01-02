@@ -88,8 +88,8 @@ erDiagram
 | `club_notices` | Avisos y su cola de correo y móvil |
 | `club_devices` | Dispositivos con avisos activados |
 | `club_photos` | Foto reducida, de 1 MB como mucho |
-| `club_availability` | Franjas de «Avísame» |
-| `club_wishes` | Días sueltos de «Quiero jugar» y si ya se avisó |
+| `club_availability` | Franjas de «Mis alertas» |
+| `club_wishes` | Días sueltos de «Buscar compañeros» y si ya se avisó |
 | `club_companions`, `club_mutes` | Listas privadas de cada persona |
 | `club_absences` | Quién no se presentó, según quién |
 | `club_messages` | Mensajes de cada partido |
@@ -106,7 +106,7 @@ no se sabe. `quiet` son los temas de avisos apagados.
 ## Qué hay en `extra`
 
 Datos del partido que solo se leen junto con él: lista de espera, turnos perdidos, invitaciones, personas quitadas,
-personas ya avisadas, momento de «Avísame», cruce, si es amistoso, quién lo propuso desde «Quiero jugar» y las parejas
+personas ya avisadas, momento de avisar a las alertas, cruce, si es amistoso, quién lo propuso desde «Buscar compañeros», cuántas plazas cubrió la lista de espera y las parejas
 anteriores a cada cambio de posiciones. El tipo es `MatchExtra`, en
 `src/lib/domain/match.ts`. Su campo `repeatOf` no va aquí: tiene columna propia.
 

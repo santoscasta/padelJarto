@@ -71,7 +71,22 @@ function expectSeeded(stats: ClubStats): void {
   expect(stats.court30).toEqual({ sin_reservar: 1, reservada: 1, no_conseguida: 0 });
 }
 
+/** Lo de los indicadores: la memoria y la base de datos responden igual. */
+async function expectActivity(store: Store): Promise<void> {
+  const { matches, approved, first } = await store.activity('2026-12-10');
+  expect(matches.map((m) => m.day).filter((d) => d >= '2026-12-10').toSorted()).toEqual(['2026-12-10', '2026-12-11', '2026-12-20', '2026-12-24', '2026-12-27', '2026-12-28']);
+  expect(approved.map((p) => p.id).toSorted()).toEqual([ids.A, ids.B, ids.C].toSorted());
+  expect(approved[0].at).toBe(NOW);
+  expect(first).toBe(GAMES[0].createdAt);
+}
+
 describe('clubStats en memoria', () => {
+  it('actividad para los indicadores', async () => {
+    const store = new MemoryStore(() => NOW);
+    await seed(store);
+    await expectActivity(store);
+  });
+
   it('cuenta socios y partidos igual que la base de datos', async () => {
     const store = new MemoryStore(() => NOW);
     await seed(store);
@@ -101,4 +116,5 @@ describe('clubStats en la base de datos', () => {
   it('cuenta socios y partidos con las mismas cifras que en memoria', async () => {
     expectSeeded(await store.clubStats(NOW));
   });
+  it('actividad para los indicadores', () => expectActivity(store));
 });

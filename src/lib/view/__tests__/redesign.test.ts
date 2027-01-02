@@ -104,9 +104,9 @@ describe('la tarjeta separa plazas y pista', () => {
   const booked = { state: 'reservada' as const, number: 3, holderId: 'a' };
   const view = (m: ReturnType<typeof match>) => { const v = matchView(m, new Map(), 'z'); return [v.tag.text, v.court?.text]; };
   it('dice cuántos faltan y cómo va la pista', () => {
-    expect(view(match(['a', 'b', 'c']))).toEqual(['Falta 1', 'Pista pendiente']);
-    expect(view(match([...FOUR], { court: booked }))).toEqual(['Completo', 'Pista 3 reservada']);
-    expect(view(match(['a'], { court: { state: 'no_conseguida', number: null, holderId: null } }))).toEqual(['Faltan 3', 'No hay pista']);
+    expect(view(match(['a', 'b', 'c']))).toEqual(['Falta 1 jugador', 'Falta pista']);
+    expect(view(match([...FOUR], { court: booked }))).toEqual(['Partido confirmado', 'Pista 3 reservada']);
+    expect(view(match(['a'], { court: { state: 'no_conseguida', number: null, holderId: null } }))).toEqual(['Faltan 3 jugadores', 'No hay pista']);
   });
   it('una vez jugado, la pista ya no importa', () => {
     expect(view(match([...FOUR], { status: 'cancelado' }))).toEqual(['Cancelado', undefined]);

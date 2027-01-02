@@ -7,7 +7,7 @@ import { MatchCard, type CardAction } from '../MatchCard';
 
 const SATURDAY = '2027-01-02';
 const empty = (state: 'vacio' | 'no-encajan' | 'completos', total: number, isToday = false) => renderToStaticMarkup(
-  <DayEmpty state={state} day={SATURDAY} isToday={isToday} total={total} allHref="/app?todos=1" alerts="Avísame" later={{ text: 'Ver los 3 partidos del martes 5', href: '/app?dia=2027-01-05' }} />,
+  <DayEmpty state={state} day={SATURDAY} isToday={isToday} total={total} allHref="/app?todos=1" reasons="2 son de otro nivel y 1 está completo." alerts="Avísame" later={{ text: 'Ver los 3 partidos del martes 5', href: '/app?dia=2027-01-05' }} />,
 );
 
 describe('días sin partidos que enseñar', () => {
@@ -22,8 +22,10 @@ describe('días sin partidos que enseñar', () => {
     expect(empty('vacio', 0, true)).toContain('Crear partido para hoy');
   });
   it('si no encajan, deja verlos todos', () => {
-    expect(empty('no-encajan', 3)).toContain('Hay 3 partidos, pero no encajan contigo');
-    expect(empty('no-encajan', 1)).toContain('Hay un partido, pero no encaja contigo');
+    expect(empty('no-encajan', 3)).toContain('0 para ti\u00a0· 3\u00a0en\u00a0total');
+    expect(empty('no-encajan', 1)).toContain('Ver el partido');
+    expect(empty('no-encajan', 3)).toContain('2 son de otro nivel y 1 está completo.');
+    expect(empty('no-encajan', 3)).toContain('>Ver los 3<');
     expect(empty('no-encajan', 3)).toContain('href="/app?todos=1"');
   });
   it('si están completos, lo primero es la lista de espera', () => {

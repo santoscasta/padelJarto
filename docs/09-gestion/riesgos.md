@@ -12,7 +12,7 @@ Revisado el 1 de enero de 2027. Probabilidad e impacto son una valoración del e
 | R-06 | Que un cambio rompa un recorrido entero | Baja | Alto | Siete recorridos automáticos en cada cambio | Añadir baja, lista de espera y competiciones |
 | R-07 | Que el conocimiento dependa de una persona | Alta | Alto | Esta documentación | Una segunda persona con accesos |
 | R-08 | Que suba el gasto del servidor | Media | Bajo | Sin consultas periódicas y muestra dormida | Límite de gasto en Railway |
-| R-09 | Que haya poca gente y no salgan partidos | Media | Alto | «Quiero jugar», «Avísame», invitaciones y enlaces; el resumen mide los que no llegan a cuatro | Empezar con un grupo del mismo nivel |
+| R-09 | Que haya poca gente y no salgan partidos | Media | Alto | «Buscar compañeros», «Mis alertas», invitaciones y enlaces; el resumen mide los que no llegan a cuatro | Empezar con un grupo del mismo nivel |
 | R-10 | Que lo apuntado no coincida con la reserva real | Media | Medio | La app repite que no reserva | Integración, si el club la ofrece |
 | R-11 | Que un cambio de Next.js rompa algo | Media | Medio | Versión fijada | Actualizar aparte y con pruebas |
 | R-12 | Que se caiga Google, Railway o Resend | Baja | Medio | Las sesiones duran y los avisos quedan en la app | Aceptado |

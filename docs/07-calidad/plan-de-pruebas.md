@@ -38,7 +38,7 @@ además lo que solo se ve mirando.
 |---|---|---|
 | PM-20 | Partido mixto con plazas de cada tipo | Solo se ofrecen las que corresponden |
 | PM-21 | Amistoso con resultado | No cambia el nivel |
-| PM-22 | Repetir un partido | Los demás quedan invitados |
+| PM-22 | Repetir un partido | Obliga a elegir día e invita solo a quien se marca |
 | PM-23 | Marcar una ausencia | Solo la ven los administradores |
 | PM-24 | Inscribir una pareja y publicar una liga | Grupos y cruces completos |
 | PM-25 | Proponer y aceptar la fecha de un cruce | Al proponerla se crea el partido; cuando aceptan los otros tres, queda completo |
@@ -46,7 +46,7 @@ además lo que solo se ve mirando.
 | PM-27 | Ajustar un nivel con motivo | La persona recibe el aviso |
 | PM-28 | Activar los avisos en un móvil real | Llega el de prueba |
 | PM-29 | Instalar la app y quitar la conexión | Enseña la página sin conexión |
-| PM-30 | Marcar un día en «Quiero jugar» con gente disponible | Dice cuánta hay, sin nombres, y deja elegir la hora |
+| PM-30 | Marcar un día en «Buscar compañeros» con gente disponible | Dice cuánta hay, sin nombres, y deja elegir la hora |
 | PM-31 | Proponer un partido y cancelarlo | No deja proponer otro para ese día |
 | PM-32 | Cambiar las condiciones a mixto con parejas que no cuadran | No deja y dice por qué |
 | PM-33 | Añadir un partido al calendario en un móvil real | Se abre con la hora de Madrid |
